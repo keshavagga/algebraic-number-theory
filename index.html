@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number field atlas</title>
+<meta name="claude:search" content="An interactive atlas of algebraic number fields with fourteen live mathematical visualisations: ideal lattices, units on norm hyperbolas and Klein sails, a prime splitting table showing quadratic reciprocity, Gaussian and Eisenstein primes, Spec of a ring of integers, Frobenius for x^3 - 2, CM points, Cohen-Lenstra statistics, unit regulators, p-adic trees and Hensel lifting, Newton polygons, the adelic solenoid, Hecke equidistribution and Euler products. Each tab has controls to change the field, prime or range and a canvas figure to hover or drag. It works like a teaching explorer for algebraic number theory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#10131c,#e8ebf5);--mute:light-dark(#5b6275,#9aa3bb);--line:light-dark(#d5dbec,#28304d);--pale:light-dark(#eef2ff,#11182f);--blue:light-dark(#1240e0,#7d9bff);--red:light-dark(#d9480f,#ff8a5c);--gold:light-dark(#b87d00,#f2c14e);--mag:light-dark(#c2187a,#ff6fb5);--strip:light-dark(#1240e0,#0d2582)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0}
+.scroll,pre{overflow-x:auto}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.strip{background:var(--strip);color:#fff;padding:22px max(4vw,16px) 0}
+.strip h1{font-size:clamp(32px,4.6vw,50px)}
+.strip p{margin:8px 0 0;max-width:68ch;color:#dfe6ff}
+#nav{display:flex;gap:2px;margin-top:18px}
+#nav a{flex:none;color:#fff;text-decoration:none;padding:11px 14px;border-radius:9px 9px 0 0;font-weight:500;font-size:15px;opacity:.86}
+#nav a:hover{opacity:1;background:rgb(255 255 255/.12)}
+#nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+</style>
+<header class="strip">
+<h1>Number field atlas</h1>
+<p>Fourteen live pictures of algebraic number fields, from lattices and primes to units, p-adic fields and L-functions. Change the field, hover the figure, and watch the theorems happen.</p>
+<nav id="nav" class="scroll" aria-label="Visualisations">
+<a href="#lattices">Ideals as lattices</a><a href="#units">Units and sails</a><a href="#splitting">Splitting table</a><a href="#gaussian">Gaussian primes</a><a href="#spec">Spec picture</a><a href="#cubic">x³ − 2 and Frobenius</a><a href="#cm">CM points</a><a href="#cohen-lenstra">Cohen–Lenstra</a><a href="#regulator">Regulator</a><a href="#zp">Z_p and Hensel</a><a href="#newton">Newton polygons</a><a href="#solenoid">Solenoid</a><a href="#hecke">Hecke angles</a><a href="#euler">Euler products</a>
+</nav>
+</header>
+
+<style>
+main{padding:clamp(20px,3vw,40px) max(4vw,16px) 56px}
+.view{max-width:1240px;margin:0 auto}
+.view>h2{font-size:clamp(26px,3.2vw,38px);max-width:30ch;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,350px);gap:22px 30px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}
+canvas{display:block;width:100%;height:min(68vh,560px);background:var(--pale);border-radius:10px}
+canvas.sq{height:auto;aspect-ratio:1/1;max-height:640px}
+canvas.mid{height:min(42vh,300px)}
+canvas.drag{touch-action:none;cursor:grab}
+.out{margin-top:10px;font-size:15px;min-height:3.2em;color:var(--ink)}
+.out b,.note b{font-weight:600}
+aside{display:grid;gap:14px;font-size:15px}
+aside h3{font-size:19px}
+.note{color:var(--mute);margin:0}
+.note em{color:var(--ink);font-style:normal;font-weight:500}
+label{display:block;font-weight:500}
+label>select,label>input:not([type=checkbox]){display:block;width:100%;margin-top:4px}
+label.ck{display:flex;align-items:center;gap:10px;font-weight:400;min-height:32px}
+label.ck input{width:20px;height:20px;accent-color:var(--blue)}
+select,input[type=number],input[type=text]{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--blue);min-height:32px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button,.btn{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+.row button:hover,.btn:hover{border-color:var(--blue)}
+.btn.main{background:var(--blue);border-color:var(--blue);color:var(--bg);font-weight:600}
+button[aria-pressed=true]{border-color:var(--blue);background:var(--pale);font-weight:600}
+.kpi{font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;line-height:1.1}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-weight:600;color:var(--mute)}
+</style>
+<main>
+
+<section class="view" id="lattices">
+<style>
+#l-cls{display:flex;flex-wrap:wrap;gap:8px}
+#l-cls button{display:grid;justify-items:center;gap:4px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-size:14px}
+#l-cls canvas{width:84px;height:84px;border-radius:6px}
+</style>
+<h2>Ideals are lattices, and only principal ones meet their norm circle</h2>
+<div class="grid">
+<figure><canvas id="l-c" class="sq"></canvas><div class="out" id="l-out"></div></figure>
+<aside>
+<label>Imaginary quadratic field <select id="l-d"></select></label>
+<div><h3>Ideal classes</h3><p class="note">One reduced form (a, b, c) per class. Each thumbnail is the class's lattice shape Z + τZ. Pick one to draw its ideal.</p></div>
+<div id="l-cls"></div>
+<p class="note">Grey dots are O<sub>K</sub> ⊂ C. Blue rings are the ideal 𝔞 = (a, (−b+√D)/2), and its shaded cell has area N(𝔞)·covol(O<sub>K</sub>). An element x ∈ 𝔞 generates 𝔞 exactly when N(x) = N(𝔞). So <em>𝔞 is principal if and only if a blue ring lies on the dashed circle |x|² = N(𝔞)</em>.</p>
+</aside>
+</div>
+</section>
+
+<section class="view" id="units" hidden>
+<h2>Units slide lattice points along the norm hyperbolas</h2>
+<div class="grid">
+<figure><canvas id="u-c" class="sq"></canvas><div class="out" id="u-out"></div></figure>
+<aside>
+<label>Real quadratic field Q(√d), d = <input id="u-d" type="number" min="2" max="99999" value="2"></label>
+<div class="row" id="u-pre"><button>2</button><button>3</button><button>5</button><button>7</button><button>13</button><button>19</button><button>46</button><button>94</button></div>
+<div class="row"><button class="btn main" id="u-go">Multiply by ε</button><button class="btn" id="u-back">Divide by ε</button><button class="btn" id="u-reset">Reset</button></div>
+<label>Zoom <input id="u-z" type="range" min="3" max="40" step="1" value="6"></label>
+<div><label class="ck"><input id="u-hyp" type="checkbox" checked> Norm hyperbolas N = ±1, …, ±6</label>
+<label class="ck"><input id="u-sail" type="checkbox" checked> Klein sail (gold)</label>
+<label class="ck"><input id="u-arc" type="checkbox" checked> One period of the units on N = 1</label></div>
+<p class="note">The Minkowski embedding x ↦ (σ₁x, σ₂x) puts O<sub>K</sub> in R² and turns the norm into the product of the two coordinates. Multiplying by ε acts as diag(σ₁ε, σ₂ε), a hyperbolic rotation that preserves the lattice. <em>Tap any lattice point to follow its orbit.</em> The vertices of the sail are continued-fraction convergents, and the sail repeats under the totally positive unit.</p>
+</aside>
+</div>
+</section>
+
+<section class="view" id="splitting" hidden>
+<h2>Each column repeats with period |d|: quadratic reciprocity</h2>
+<div class="grid">
+<figure><canvas id="s-c"></canvas><div class="out" id="s-out">Hover a cell. Click a column to select a field.</div></figure>
+<aside>
+<p class="note"><span class="sw" style="background:var(--blue)"></span>split <span class="sw" style="background:var(--red);margin-left:10px"></span>inert <span class="sw" style="background:var(--gold);margin-left:10px"></span>ramified. Rows are primes p and columns are fundamental discriminants d. The colour is the Kronecker symbol (d | p).</p>
+<label>Discriminants up to |d| ≤ <select id="s-r"><option>40</option><option selected>60</option><option>100</option></select></label>
+<label>Sign <select id="s-sg"><option value="both">both</option><option value="neg">imaginary (d &lt; 0)</option><option value="pos">real (d &gt; 0)</option></select></label>
+<label>Number of primes <input id="s-n" type="range" min="15" max="90" value="40"></label>
+<label class="ck"><input id="s-g" type="checkbox"> Sort primes by p mod |d| of the selected column</label>
+<div class="out" id="s-sel"></div>
+<p class="note">Sort the rows by residue and the selected column turns into solid blocks. Whether p splits depends only on p mod |d|. That is the abelian case of reciprocity, and it is what class field theory generalises.</p>
+</aside>
+</div>
+</section>
+
+<section class="view" id="gaussian" hidden>
+<h2>Gaussian and Eisenstein primes, coloured by the prime below</h2>
+<div class="grid">
+<figure><canvas id="g-c" class="sq"></canvas><div class="out" id="g-out">Hover a prime.</div></figure>
+<aside>
+<label>Ring <select id="g-ring"><option value="i">Z[i], disc −4</option><option value="w">Z[ω], disc −3</option></select></label>
+<label>Norm up to R², R = <input id="g-r" type="range" min="8" max="120" value="32"></label>
+<p class="note"><span class="sw" style="background:var(--blue)"></span>over a split p <span class="sw" style="background:var(--red);margin-left:10px"></span>over an inert p <span class="sw" style="background:var(--gold);margin-left:10px"></span>ramified</p>
+<p class="note">A split p gives a conjugate pair π, π̄ of norm p. An inert p stays prime, sits on the unit lines and has norm p². The single ramified prime, 1 + i or √−3, is fixed by conjugation up to a unit. <em>The symmetry is the unit group: 4-fold for Z[i], 6-fold for Z[ω].</em></p>
+<div class="out" id="g-cnt"></div>
+</aside>
+</div>
+</section>
+
+<section class="view" id="spec" hidden>
+<h2>Spec O<sub>K</sub> is a double cover of Spec Z, branched at the ramified primes</h2>
+<div class="grid">
+<figure><canvas id="sp-c"></canvas><div class="out" id="sp-out">Hover a prime to see its fibre.</div></figure>
+<aside>
+<label>Quadratic field <select id="sp-d"></select></label>
+<label>Primes up to <input id="sp-p" type="range" min="20" max="110" value="50"></label>
+<p class="note">This is Mumford's picture. Each prime of Z has a fibre over it: two points when p splits, one point with residue field F<sub>p²</sub> when p is inert (ringed), and the two sheets pinch together where p ramifies. The Frobenius element in Gal(K/Q) = {1, σ} labels the fibre. <em>Splitting, inertness and ramification are the three local pictures of one global object.</em></p>
+</aside>
+</div>
+</section>
+
+<section class="view" id="cubic" hidden>
+<style>
+#k-grp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#k-grp button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;border-left-width:5px}
+.k2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:22px;margin-top:26px}
+@media(max-width:880px){.k2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<h2>x³ − 2 mod p is governed by a weight-one modular form</h2>
+<div class="grid">
+<figure><canvas id="k-prop" class="mid"></canvas><div class="out" id="k-sum"></div></figure>
+<aside>
+<label>Primes up to N = <input id="k-n" type="range" min="200" max="20000" step="100" value="6000"></label>
+<label>Frobenius at p = <input id="k-p" type="number" min="2" value="31"></label>
+<div class="out" id="k-pout"></div>
+<p class="note">The splitting field of x³ − 2 has group S₃. Its 2-dimensional representation ρ has trace 2, 0 or −1 on the three conjugacy classes. Chebotarev predicts the densities 1/6, 1/2 and 1/3. <em>Reciprocity says tr ρ(Frob<sub>p</sub>) is the p-th coefficient of η(6z)η(18z).</em> The table checks this coefficient by coefficient.</p>
+</aside>
+</div>
+<div class="k2">
+<div><canvas id="k-roots" class="sq" style="max-height:380px"></canvas>
+<div class="row" style="margin-top:10px"><button class="btn main" id="k-s">Apply σ: α ↦ αω</button><button class="btn" id="k-t">Apply τ: complex conjugation</button><button class="btn" id="k-reset">Reset</button></div>
+<div class="out" id="k-rout"></div>
+<div id="k-grp"></div></div>
+<div class="scroll"><table class="stack" id="k-tab"></table></div>
+</div>
+</section>
+
+<section class="view" id="cm" hidden>
+<h2>Ideal classes are points on the modular curve</h2>
+<div class="grid">
+<figure><canvas id="m-c"></canvas><div class="out" id="m-out"></div></figure>
+<aside>
+<label>Discriminant D = <input id="m-d" type="number" max="-3" value="-23"></label>
+<div class="row" id="m-pre"><button>-23</button><button>-47</button><button>-71</button><button>-84</button><button>-104</button><button>-163</button><button>-971</button></div>
+<label class="ck"><input id="m-all" type="checkbox" checked> Also show every fundamental D with |D| ≤ X</label>
+<label>X = <input id="m-x" type="range" min="100" max="3000" step="100" value="800"></label>
+<p class="note">A reduced form (a, b, c) of discriminant D gives the point τ = (−b + √D)/2a in the standard fundamental domain for SL₂(Z). These are the CM points: the elliptic curve C/(Z + τZ) has complex multiplication by O<sub>K</sub>. <em>The h(D) values j(τ) are conjugate algebraic integers that generate the Hilbert class field.</em> The vertical axis is logarithmic, the natural scale of the hyperbolic metric.</p>
+</aside>
+</div>
+</section>
+
+<section class="view" id="cohen-lenstra" hidden>
+<style>
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:4.2em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.bar div{background:var(--pale);border-radius:5px;height:14px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+</style>
+<h2>3 divides the class number far more often than one time in three</h2>
+<div class="grid">
+<figure><canvas id="cl-c" class="mid"></canvas><div class="out" id="cl-out">Computing class numbers…</div>
+<h3 style="margin:18px 0 10px">How often p divides h(D), against the Cohen–Lenstra prediction</h3>
+<div class="bars" id="cl-bars"></div></figure>
+<aside>
+<label>Imaginary quadratic fields with |D| ≤ <input id="cl-x" type="range" min="3" max="5.3" step="0.05" value="5.3"></label>
+<div class="out" id="cl-n"></div>
+<p class="note">Cohen and Lenstra model the odd part of a class group as a random finite abelian group, each weighted by 1/|Aut G|. Then Prob(p | h) = 1 − ∏<sub>i≥1</sub>(1 − p<sup>−i</sup>), about 44.0% for p = 3, which is much larger than 1/p. <em>The data approach the prediction slowly from below. Davenport–Heilbronn explain why: there is a secondary term of order X<sup>−1/6</sup>.</em> The prime 2 is excluded because genus theory fixes the 2-rank exactly.</p>
+<div><h3>Class number one</h3><div class="out" id="cl-one"></div></div>
+</aside>
+</div>
+</section>
+
+<section class="view" id="regulator" hidden>
+<h2>Units of a totally real cubic field form a lattice in the trace-zero plane</h2>
+<div class="grid">
+<figure><canvas id="r-c" class="sq"></canvas><div class="out" id="r-out">Hover a unit.</div></figure>
+<aside>
+<p class="note">K = Q(θ) with θ³ + θ² − 2θ − 1 = 0, the real subfield of Q(ζ₇), discriminant 49. Its three real embeddings send θ to 2cos(2π/7), 2cos(4π/7) and 2cos(6π/7). The units ±θ₁<sup>m</sup>θ₂<sup>n</sup> map under u ↦ (log|σ₁u|, log|σ₂u|, log|σ₃u|) to the plane x + y + z = 0, because the norm is ±1.</p>
+<label>Basis of the unit lattice <select id="r-b"><option value="0">θ₁, θ₂</option><option value="1">θ₁, θ₁θ₂</option><option value="2">θ₁²θ₂, θ₁θ₂</option></select></label>
+<label>Zoom <input id="r-z" type="range" min="1.5" max="8" step="0.5" value="2"></label>
+<div class="kpi" id="r-k"></div>
+<p class="note">Every basis spans a parallelogram of the same area. That area is the regulator R<sub>K</sub>, up to a factor √3 from drawing the plane. <em>Dirichlet's unit theorem is the statement that this is a lattice: discrete and of full rank r₁ + r₂ − 1 = 2.</em> The dashed lines are where one embedding has absolute value 1.</p>
+</aside>
+</div>
+</section>
+
+<section class="view" id="zp" hidden>
+<h2>Z<sub>p</sub> is a tree, and Hensel lifting walks down one branch</h2>
+<div class="grid">
+<figure><canvas id="z-c" class="sq"></canvas><div class="out" id="z-out">Hover a sector: ring k is Z/p<sup>k</sup>, nested by p-adic digits.</div></figure>
+<aside>
+<label>Polynomial <select id="z-f"></select></label>
+<label>or coefficients, highest degree first <input id="z-cf" type="text" value="1, 0, 1"></label>
+<label>Prime p <select id="z-p"><option>2</option><option>3</option><option selected>5</option><option>7</option><option>11</option></select></label>
+<label>Depth (levels mod p<sup>k</sup>) <input id="z-k" type="range" min="1" max="6" value="4"></label>
+<div class="out" id="z-list"></div>
+<p class="note">Each ring subdivides the one inside it p ways, so the outer edge approaches the Cantor set Z<sub>p</sub>. Blue sectors are the r mod p<sup>k</sup> with f(r) ≡ 0. <em>A simple root mod p has exactly one lift at every level (Hensel). A root where f′ vanishes branches or dies.</em></p>
+<h3>Bruhat–Tits tree of SL₂(Q<sub>p</sub>)</h3>
+<canvas id="z-t" class="sq" style="max-height:340px"></canvas>
+<label>Radius <input id="z-tr" type="range" min="1" max="4" value="2"></label>
+<p class="note">Its vertices are homothety classes of lattices in Q<sub>p</sub>², each joined to the p + 1 lattices of index p. Its ends are P¹(Q<sub>p</sub>). This is where the representations of GL₂(Q<sub>p</sub>) live.</p>
+</aside>
+</div>
+</section>
+
+<section class="view" id="newton" hidden>
+<h2>Newton polygons read root valuations, and ramification, off the coefficients</h2>
+<div class="grid">
+<figure><canvas id="n-c"></canvas><div class="out" id="n-out"></div></figure>
+<aside>
+<label>Coefficients, highest degree first <input id="n-cf" type="text" value="1, 0, 0, -2"></label>
+<label>Prime p <select id="n-p"><option>2</option><option>3</option><option>5</option><option>7</option><option>11</option><option>13</option></select></label>
+<div class="row" id="n-pre"></div>
+<div class="scroll"><table id="n-tab"></table></div>
+<p class="note">Plot (i, v<sub>p</sub>(a<sub>i</sub>)) and take the lower convex hull. A segment of slope −s and horizontal length ℓ means that exactly ℓ roots in Q̄<sub>p</sub> have valuation s. <em>A slope with denominator e forces ramification index divisible by e.</em> A single segment of slope −1/n means the polynomial is Eisenstein in disguise, and the extension is totally ramified.</p>
+</aside>
+</div>
+</section>
+
+<section class="view" id="solenoid" hidden>
+<h2>The adelic quotient is a solenoid: here its p-part, (R × Z<sub>p</sub>)/Z</h2>
+<div class="grid">
+<figure><canvas id="o-c" class="sq drag"></canvas><div class="out" id="o-out">Drag to turn it.</div></figure>
+<aside>
+<label>Prime p <select id="o-p"><option>2</option><option>3</option><option>5</option></select></label>
+<label>Levels N <input id="o-n" type="range" min="1" max="7" value="5"></label>
+<label class="ck"><input id="o-auto" type="checkbox" checked> Turn slowly</label>
+<h3>Cross-section</h3>
+<canvas id="o-x" class="sq" style="max-height:300px"></canvas>
+<p class="note">Q\A<sub>Q</sub> ≅ (R × Ẑ)/Z: one copy of R wound densely around a compact group. Keeping only the p-part gives the inverse limit of circles under z ↦ z<sup>p</sup>. Each level winds the curve p more times inside a thinner tube. <em>The cross-section is a Cantor set, which is Z<sub>p</sub>; the curve is one dense leaf, the image of R.</em> Tate's thesis does harmonic analysis on this space.</p>
+</aside>
+</div>
+</section>
+
+<section class="view" id="hecke" hidden>
+<h2>The angles of Gaussian primes are equidistributed (Hecke)</h2>
+<div class="grid">
+<figure><canvas id="h-h" class="mid"></canvas><div class="out" id="h-out"></div>
+<h3 style="margin:18px 0 10px">Weyl sums (1/n) Σ cos(4kθ) → 0, against ±1/√n</h3>
+<canvas id="h-w" class="mid"></canvas></figure>
+<aside>
+<label>Split primes p ≤ 10^<span id="h-nv">5</span> <input id="h-n" type="range" min="2" max="6" step="0.1" value="5"></label>
+<label>Bins <input id="h-b" type="range" min="6" max="90" value="36"></label>
+<p class="note">Write each prime ideal of Z[i] over a split p as (a + bi), with argument θ taken modulo the units, so θ ∈ [0, π/2). The Grössencharacter λ((a + bi)) = ((a + bi)/|a + bi|)⁴ is well defined. Hecke proved that its L-functions L(s, λ<sup>k</sup>) are entire and non-zero on Re s = 1. <em>That is exactly equidistribution of the angles: a flat histogram and Weyl sums tending to 0.</em> This is the GL(1) ancestor of Sato–Tate.</p>
+</aside>
+</div>
+</section>
+
+<section class="view" id="euler" hidden>
+<h2>Euler products creep towards the class number formula</h2>
+<div class="grid">
+<figure><canvas id="e-c"></canvas><div class="out" id="e-out"></div></figure>
+<aside>
+<label>Field Q(√d), discriminant <select id="e-d"></select></label>
+<label>Primes up to 10^<span id="e-xv">5</span> <input id="e-x" type="range" min="2" max="6" step="0.1" value="5"></label>
+<div class="kpi" id="e-k"></div>
+<p class="note">ζ<sub>K</sub>(s) = ζ(s)·L(s, χ<sub>d</sub>), so the residue of ζ<sub>K</sub> at s = 1 is L(1, χ<sub>d</sub>). The partial products ∏<sub>p≤x</sub>(1 − χ<sub>d</sub>(p)/p)<sup>−1</sup> converge to it conditionally, and slowly. The class number formula says L(1, χ<sub>d</sub>) = 2πh/(w√|d|) for d &lt; 0 and 2h·log ε/√d for d &gt; 0. <em>The exact value is computed from a finite sum (Dirichlet), and the formula then returns an integer h.</em></p>
+</aside>
+</div>
+</section>
+</main>
+
+<script id="nt">
+const NT=(()=>{
+const mod=(a,m)=>((a%m)+m)%m;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const pm=(b,e,m)=>{let r=1;b=mod(b,m);while(e>0){if(e%2===1)r=r*b%m;b=b*b%m;e=Math.floor(e/2)}return r};
+const LIM=1000000,comp=new Uint8Array(LIM+1),PR=[];
+for(let i=2;i<=LIM;i++){if(!comp[i]){PR.push(i);for(let j=i*i;j<=LIM;j+=i)comp[j]=1}}
+const isP=n=>{if(n<2)return false;if(n<=LIM)return !comp[n];for(let q=2;q*q<=n;q++)if(n%q===0)return false;return true};
+function jac(a,n){a=mod(a,n);let t=1;while(a){while(a%2===0){a/=2;const r=n%8;if(r===3||r===5)t=-t}[a,n]=[n,a];if(a%4===3&&n%4===3)t=-t;a=a%n}return n===1?t:0}
+function kron(d,n){if(n===0)return Math.abs(d)===1?1:0;let t=1;while(n%2===0){n/=2;if(d%2===0)return 0;const r=mod(d,8);if(r===3||r===5)t=-t}return n===1?t:t*jac(d,n)}
+const sqf=n=>{n=Math.abs(n);if(n===0)return false;for(let q=2;q*q<=n;q++)if(n%(q*q)===0)return false;return true};
+const isFund=d=>{if(d===0||d===1)return false;const m=mod(d,4);if(m===1)return sqf(d);if(m===0){const r=mod(d/4,4);return (r===2||r===3)&&sqf(d/4)}return false};
+const fundList=(lo,hi)=>{const o=[];for(let d=lo;d<=hi;d++)if(isFund(d))o.push(d);return o};
+function forms(D){const o=[];for(let a=1;3*a*a<=-D;a++)for(let b=-a+1;b<=a;b++){const n=b*b-D;if(n%(4*a))continue;const c=n/(4*a);if(c<a||(b<0&&a===c)||gcd(gcd(a,b),c)!==1)continue;o.push([a,b,c])}return o}
+function hForA(h,X,a){for(let b=-a+1;b<=a;b++)for(let c=a;;c++){const D=4*a*c-b*b;if(D>X)break;if(b<0&&a===c)continue;if(gcd(gcd(a,b),c)!==1)continue;h[D]++}}
+function unitOf(d){const one=d%4===1;let s=Math.floor(Math.sqrt(d));while(s*s>d)s--;while((s+1)*(s+1)<=d)s++;
+ let P=one?1:0,Q=one?2:1;const B=BigInt(d);let p0=0n,p1=1n,q0=1n,q1=0n;const cf=[];
+ for(let k=0;k<20000;k++){const a=Math.floor((P+s)/Q);cf.push(a);const A=BigInt(a);const p=A*p1+p0,q=A*q1+q0;p0=p1;p1=p;q0=q1;q1=q;
+  let N=0;if(one){const n4=4n*p*p-4n*p*q-q*q*(B-1n);N=n4===4n?1:n4===-4n?-1:0}else{const n=p*p-B*q*q;N=n===1n?1:n===-1n?-1:0}
+  if(N){const x=one?p-q:p,y=q,r=Math.sqrt(d),w1=one?(1+r)/2:r,w2=one?(1-r)/2:-r,e1=Number(x)+Number(y)*w1;return {d,one,x,y,N,cf,w1,w2,e1,e2:N/e1}}
+  P=a*Q-P;Q=(d-P*P)/Q}
+ return null}
+function L1(d){const n=Math.abs(d);let s=0;if(d<0){for(let a=1;a<n;a++)s+=kron(d,a)*a;return -Math.PI*s/Math.pow(n,1.5)}for(let a=1;a<n;a++)s+=kron(d,a)*Math.log(Math.sin(Math.PI*a/n));return -s/Math.sqrt(n)}
+function twoSq(p){let c=2;while(pm(c,(p-1)/2,p)!==p-1)c++;const x=pm(c,(p-1)/4,p);let a=p,b=x;const r=Math.sqrt(p);while(b>r){[a,b]=[b,a%b]}return [b,Math.round(Math.sqrt(p-b*b))]}
+function etaCoeffs(N){const c=new Float64Array(N+1);c[0]=1;for(const m of[6,18])for(let n=m;n<=N;n+=m)for(let k=N;k>=n;k--)c[k]-=c[k-n];const a=new Float64Array(N+2);for(let k=0;k<=N;k++)a[k+1]=c[k];return a}
+const cubType=p=>p===2||p===3?'ram':p%3===2?'12':pm(2,(p-1)/3,p)===1?'111':'3';
+function rep27(p){for(let y=1;27*y*y<p;y++){const r=p-27*y*y,x=Math.round(Math.sqrt(r));if(x*x===r)return [x,y]}return null}
+function lowerHull(pts){const h=[];for(const q of pts){while(h.length>=2){const a=h[h.length-2],b=h[h.length-1];if((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0])<=0)h.pop();else break}h.push(q)}return h}
+function vp(n,p){n=BigInt(n);const P=BigInt(p);if(n===0n)return Infinity;if(n<0n)n=-n;let v=0;while(n%P===0n){n/=P;v++}return v}
+return {mod,gcd,pm,PR,isP,kron,sqf,isFund,fundList,forms,hForA,unitOf,L1,twoSq,etaCoeffs,cubType,rep27,lowerHull,vp}})();
+</script>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const {mod,gcd,pm,PR,isP,kron,sqf,isFund,fundList,forms,hForA,unitOf,L1,twoSq,etaCoeffs,cubType,rep27,lowerHull,vp}=NT;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const probe=document.createElement('span');probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none';document.body.append(probe);
+const P={};
+function pal(){for(const k of['ink','mute','line','bg','blue','red','gold','mag','pale']){probe.style.color=`var(--${k})`;P[k]=getComputedStyle(probe).color}}
+function setup(c){const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight,W=Math.round(w*r),H=Math.round(h*r);if(c.width!==W||c.height!==H){c.width=W;c.height=H}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.lineJoin='round';x.lineCap='round';return [x,w,h]}
+const at=(c,e)=>{const b=c.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+const dot=(x,u,v,r,f)=>{x.beginPath();x.arc(u,v,r,0,7);x.fillStyle=f;x.fill()};
+const ring=(x,u,v,r,s,lw=1.5)=>{x.beginPath();x.arc(u,v,r,0,7);x.strokeStyle=s;x.lineWidth=lw;x.stroke()};
+const txt=(x,s,u,v,c,al='left',f='13px Inter, system-ui, sans-serif')=>{x.font=f;x.fillStyle=c;x.textAlign=al;x.textBaseline='alphabetic';x.fillText(s,u,v)};
+const line=(x,pts,c,lw=1,dash)=>{x.beginPath();pts.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.strokeStyle=c;x.lineWidth=lw;x.setLineDash(dash||[]);x.stroke();x.setLineDash([])};
+const neg=n=>String(n).replace(/-/g,'−');
+const sub=n=>String(n).replace(/[0-9-]/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]??'₋');
+const sup=n=>String(n).replace(/[0-9-]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]??'⁻');
+const fieldName=d=>`Q(√${neg(d%4?d:d/4)})`;
+const near=(arr,u,v,r=14)=>{let b=null,bd=r*r;for(const q of arr){const dd=(q.X-u)**2+(q.Y-v)**2;if(dd<bd){bd=dd;b=q}}return b};
+const tcol=t=>t>0||t==='split'?P.blue:t<0||t==='inert'?P.red:P.gold;
+const V={};let cur='';
+
+/* ---------- 1. ideals as lattices ---------- */
+const L={D:-20,k:1};
+function mini(cv,[a,b,c],q){const [x,w,h]=setup(cv),t=[-b/(2*a),q/(2*a)],s=w/3.4,cx=w/2-s/2,cy=h/2+t[1]*s/2;
+ for(let n=-6;n<=6;n++)for(let m=-8;m<=8;m++){const u=cx+(m+n*t[0])*s,v=cy-n*t[1]*s;if(u>-3&&u<w+3&&v>-3&&v<h+3)dot(x,u,v,2.1,P.ink)}
+ x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+s,cy);x.lineTo(cx+(1+t[0])*s,cy-t[1]*s);x.lineTo(cx+t[0]*s,cy-t[1]*s);x.closePath();x.globalAlpha=.18;x.fillStyle=P.blue;x.fill();x.globalAlpha=1;x.strokeStyle=P.blue;x.lineWidth=1.5;x.stroke()}
+V.lattices={init(){
+ const s=$('#l-d');s.innerHTML=[-3,-4,-7,-8,-15,-20,-23,-24,-31,-39,-47,-56,-71,-84,-104,-163].map(d=>`<option value="${d}">${fieldName(d)}, D = ${neg(d)}, h = ${forms(d).length}</option>`).join('');s.value=L.D;
+ s.onchange=()=>{L.D=+s.value;L.k=0;this.chips();this.draw()};
+ $('#l-cls').onclick=e=>{const b=e.target.closest('button');if(b){L.k=+b.dataset.i;this.draw()}};
+ this.chips()},
+chips(){$('#l-cls').innerHTML=forms(L.D).map(([a,b,c],i)=>`<button data-i="${i}"><canvas></canvas><span>(${a}, ${neg(b)}, ${c})</span></button>`).join('')},
+draw(){const D=L.D,F=forms(D),[a,b,c]=F[L.k],q=Math.sqrt(-D);
+ $$('#l-cls button').forEach((el,i)=>{el.setAttribute('aria-pressed',i===L.k);mini(el.querySelector('canvas'),F[i],q)});
+ const cv=$('#l-c'),[x,w,h]=setup(cv),om=[D%4?0.5:0,q/2],be=[-b/2,q/2];
+ const R=Math.max(3.2,Math.sqrt(a)*1.9,q/2*1.3),s=Math.min(w,h)/(2*R),cx=w/2,cy=h/2,hw=w/2/s,hh=h/2/s,X=u=>cx+u*s,Y=v=>cy-v*s;
+ line(x,[[0,cy],[w,cy]],P.line);line(x,[[cx,0],[cx,h]],P.line);
+ x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(a),Y(0));x.lineTo(X(a+be[0]),Y(be[1]));x.lineTo(X(be[0]),Y(be[1]));x.closePath();x.globalAlpha=.16;x.fillStyle=P.blue;x.fill();x.globalAlpha=1;x.strokeStyle=P.blue;x.lineWidth=1.2;x.stroke();
+ x.setLineDash([6,5]);ring(x,cx,cy,Math.sqrt(a)*s,P.mag,1.8);x.setLineDash([]);
+ const nM=Math.ceil(hh/om[1])+1;
+ for(let n=-nM;n<=nM;n++){const m0=Math.floor(-hw-n*om[0])-1,m1=Math.ceil(hw-n*om[0])+1;for(let m=m0;m<=m1;m++)dot(x,X(m+n*om[0]),Y(n*om[1]),2.6,P.mute)}
+ const nI=Math.ceil(hh/be[1])+1;
+ for(let n=-nI;n<=nI;n++){const m0=Math.floor((-hw-n*be[0])/a)-1,m1=Math.ceil((hw-n*be[0])/a)+1;for(let m=m0;m<=m1;m++)ring(x,X(m*a+n*be[0]),Y(n*be[1]),6,P.blue,2.2)}
+ const ra=Math.sqrt(a)*s;txt(x,`|x|² = N(𝔞) = ${a}`,cx+ra*.72+8,cy-ra*.72-8,P.mag,'left','600 14px Inter, sans-serif');
+ const r=-b/2,gen=D%4===0?(r?neg(r)+' + ':'')+'√'+neg(D/4):`(${neg(-b)} + √${neg(D)})/2`;
+ $('#l-out').innerHTML=`h(${neg(D)}) = <b>${F.length}</b>. Class of (${a}, ${neg(b)}, ${c}): 𝔞 = (${a}, ${gen}), N(𝔞) = ${a}. `+(a===1?'This is O<sub>K</sub> itself. The units lie on the circle N = 1.':`Every non-zero x ∈ 𝔞 has N(x) = ${a}·(${a}m² ${b>0?'−':'+'} ${Math.abs(b)}mn + ${c}n²) ≥ ${a*a} > ${a}, so the dashed circle holds no point of 𝔞, and <b>𝔞 is not principal</b>.`)}};
+
+/* ---------- 2. units and sails ---------- */
+const U={d:2,R:6,k:0,seeds:null,pts:[],busy:0,E:null};
+V.units={init(){
+ const di=$('#u-d');
+ const set=d=>{d=Math.round(d);const r=Math.round(Math.sqrt(d));if(!(d>1&&d<100000)||!sqf(d)||r*r===d){$('#u-out').textContent='Choose a square-free d > 1.';return}U.d=d;di.value=d;this.calc();this.draw()};
+ this.set=set;di.onchange=()=>set(+di.value);
+ $('#u-pre').onclick=e=>{const b=e.target.closest('button');if(b)set(+b.textContent)};
+ $('#u-z').oninput=e=>{U.R=+e.target.value;this.draw()};
+ for(const id of['u-hyp','u-sail','u-arc'])$('#'+id).onchange=()=>this.draw();
+ $('#u-go').onclick=()=>this.step(1);$('#u-back').onclick=()=>this.step(-1);
+ $('#u-reset').onclick=()=>{U.k=0;U.seeds=[[1,1]];this.draw()};
+ $('#u-c').onclick=e=>{if(U.busy)return;const [u,v]=at($('#u-c'),e),p=near(U.pts,u,v,12);if(!p)return;const E=U.E,s=[p.a1/E.e1**U.k,p.a2/E.e2**U.k];const i=U.seeds.findIndex(q=>Math.abs(q[0]-s[0])+Math.abs(q[1]-s[1])<1e-6);if(i>=0)U.seeds.splice(i,1);else U.seeds.push(s);this.draw()};
+ this.calc()},
+calc(){U.E=unitOf(U.d);U.k=0;U.seeds=[[1,1]]},
+step(dir){if(U.busy)return;const k0=U.k;if(still){U.k=k0+dir;this.draw();return}U.busy=1;const t0=performance.now();const f=t=>{const z=Math.min(1,(t-t0)/900),e=z<.5?2*z*z:1-((-2*z+2)**2)/2;U.k=k0+dir*e;this.draw();if(z<1)requestAnimationFrame(f);else{U.k=k0+dir;U.busy=0;this.draw()}};requestAnimationFrame(f)},
+draw(){const E=U.E;if(!E)return;const cv=$('#u-c'),[x,w,h]=setup(cv),R=U.R,s=Math.min(w,h)/(2*R),cx=w/2,cy=h/2,hw=w/2/s,hh=h/2/s,X=u=>cx+u*s,Y=v=>cy-v*s;
+ line(x,[[0,cy],[w,cy]],P.line);line(x,[[cx,0],[cx,h]],P.line);
+ txt(x,'σ₁',w-10,cy-8,P.mute,'right');txt(x,'σ₂',cx+8,16,P.mute);
+ if($('#u-hyp').checked)for(let n=1;n<=6;n++)for(const c of[n,-n]){x.globalAlpha=n===1?.75:.28;for(const sg of[1,-1]){const pts=[];for(let i=0;i<=160;i++){const u=Math.exp(Math.log(Math.abs(c)/hh*.9)+(Math.log(hw*1.05)-Math.log(Math.abs(c)/hh*.9))*i/160);pts.push([X(sg*u),Y(sg*c/u)])}line(x,pts,n===1?P.ink:P.mute,n===1?1.4:1)}x.globalAlpha=1}
+ if($('#u-hyp').checked){const u=hw*.8;txt(x,'N = 1',X(u)-4,Y(1/u)-8,P.ink,'right');txt(x,'N = −1',X(u)-4,Y(-1/u)+18,P.ink,'right')}
+ const pts=[],pos=[],dw=E.w1-E.w2,yM=Math.ceil((hw+hh)/Math.abs(dw))+1;
+ for(let y=-yM;y<=yM;y++){const x0=Math.floor(-hw-y*E.w1)-1,x1=Math.ceil(hw-y*E.w1)+1;for(let m=x0;m<=x1;m++){const a1=m+y*E.w1,a2=m+y*E.w2;if(Math.abs(a1)>hw||Math.abs(a2)>hh)continue;const N=Math.round(a1*a2),q={a1,a2,X:X(a1),Y:Y(a2),N};pts.push(q);if(a1>1e-9&&a2>1e-9)pos.push([a1,a2])}}
+ if($('#u-sail').checked&&pos.length>1){pos.sort((p,q)=>p[0]-q[0]);const hl=lowerHull(pos);while(hl.length>1&&hl[hl.length-1][1]>=hl[hl.length-2][1])hl.pop();while(hl.length>1&&hl[0][1]<=hl[1][1])hl.shift();line(x,hl.map(p=>[X(p[0]),Y(p[1])]),P.gold,2.4);for(const p of hl)dot(x,X(p[0]),Y(p[1]),4.5,P.gold)}
+ if($('#u-arc').checked){const ep=E.N===1?E.e1:E.e1**2,pp=[];for(let i=0;i<=120;i++){const u=Math.exp(Math.log(Math.min(ep,hw*1.2))*i/120);pp.push([X(u),Y(1/u)])}line(x,pp,P.mag,4);x.globalAlpha=.35;line(x,pp,P.mag,9);x.globalAlpha=1}
+ for(const q of pts){if(Math.abs(q.N)===1)dot(x,q.X,q.Y,4.2,P.blue);else dot(x,q.X,q.Y,2.6,P.mute)}
+ U.pts=pts;
+ const e2k=k=>Math.abs(E.e2)**k*(E.e2<0?Math.cos(Math.PI*k):1);
+ for(const [a1,a2] of U.seeds){for(let j=-10;j<=10;j++){const u=a1*E.e1**j,v=a2*E.e2**j;if(Math.abs(u)<hw&&Math.abs(v)<hh){x.globalAlpha=.45;ring(x,X(u),Y(v),7,P.mag,1.4);x.globalAlpha=1}}
+  const u=a1*E.e1**U.k,v=a2*e2k(U.k);dot(x,X(u),Y(v),7,P.mag);ring(x,X(u),Y(v),7,P.bg,1.6)}
+ const Xs=2n*E.x+E.y,Ys=E.y,co=(y,s)=>(y===1n?'':String(y))+s;
+ const es=!E.one?`${E.x} + ${co(E.y,'√'+E.d)}`:(Xs%2n===0n&&Ys%2n===0n?`${Xs/2n} + ${co(Ys/2n,'√'+E.d)}`:`(${Xs} + ${co(Ys,'√'+E.d)})/2`);
+ const cf=E.cf;$('#u-out').innerHTML=`Fundamental unit <b>ε = ${es}</b>, N(ε) = ${neg(E.N)}, ε ≈ ${E.e1.toPrecision(8)}. Regulator log ε ≈ ${Math.log(E.e1).toFixed(6)}. ω = ${E.one?'(1 + √'+E.d+')/2':'√'+E.d} = [${cf[0]}; ${cf.slice(1,24).join(', ')}${cf.length>24?', …':''}]. Marked point now at ε${sup(Math.round(U.k))}·α.`}};
+
+/* ---------- 3. splitting table ---------- */
+const S={r:60,sg:'both',n:40,sel:-20,grp:false,geo:null};
+V.splitting={init(){
+ $('#s-r').onchange=e=>{S.r=+e.target.value;this.draw()};$('#s-sg').onchange=e=>{S.sg=e.target.value;this.draw()};
+ $('#s-n').oninput=e=>{S.n=+e.target.value;this.draw()};$('#s-g').onchange=e=>{S.grp=e.target.checked;this.draw()};
+ const cv=$('#s-c'),hit=e=>{const g=S.geo;if(!g)return null;const [u,v]=at(cv,e),j=Math.floor((u-g.lw)/g.cw),i=Math.floor((v-g.top)/g.ch);return j>=0&&j<g.ds.length&&i>=0&&i<g.ps.length?{d:g.ds[j],p:g.ps[i]}:null};
+ cv.onpointermove=e=>{const c=hit(e);if(!c)return;const t=kron(c.d,c.p);$('#s-out').innerHTML=`p = ${c.p}, d = ${neg(c.d)}: (${neg(c.d)} | ${c.p}) = ${t>0?'+1':neg(t)}, so ${c.p} <b>${t>0?'splits':t<0?'is inert':'ramifies'}</b> in ${fieldName(c.d)}. ${c.p} mod ${Math.abs(c.d)} = ${mod(c.p,Math.abs(c.d))}.`};
+ cv.onclick=e=>{const c=hit(e);if(c){S.sel=c.d;this.draw()}}},
+draw(){let ds=fundList(-S.r,S.r).filter(d=>S.sg==='both'||(S.sg==='neg'?d<0:d>0));if(!ds.includes(S.sel))S.sel=ds.includes(-20)?-20:ds[0];
+ const sel=S.sel,m=Math.abs(sel);let ps=PR.slice(0,S.n);if(S.grp)ps=[...ps].sort((p,q)=>mod(p,m)-mod(q,m)||p-q);
+ const cv=$('#s-c'),lw=S.grp?88:50,top=46,W=cv.clientWidth,cw=(W-lw-8)/ds.length,ch=Math.max(9,Math.min(16,cw*1.15)),H=Math.round(top+ps.length*ch+10);
+ if(cv.style.height!==H+'px')cv.style.height=H+'px';
+ const [x]=setup(cv);
+ ds.forEach((d,j)=>ps.forEach((p,i)=>{x.fillStyle=tcol(kron(d,p));x.fillRect(lw+j*cw+.5,top+i*ch+.5,Math.max(1,cw-1),Math.max(1,ch-1))}));
+ const js=ds.indexOf(sel);x.strokeStyle=P.ink;x.lineWidth=2.2;x.strokeRect(lw+js*cw-1,top-1,cw+2,ps.length*ch+2);
+ const step=Math.ceil(18/cw);ds.forEach((d,j)=>{if(j%step&&d!==sel)return;x.save();x.translate(lw+(j+.5)*cw+4,top-6);x.rotate(-Math.PI/2);txt(x,neg(d),0,0,d===sel?P.ink:P.mute,'left',d===sel?'600 13px Inter,sans-serif':'12px Inter,sans-serif');x.restore()});
+ const rstep=ch<13?2:1;ps.forEach((p,i)=>{if(i%rstep)return;txt(x,S.grp?`${p}  ≡ ${mod(p,m)}`:String(p),lw-8,top+(i+.8)*ch,P.mute,'right','12px Inter,sans-serif')});
+ if(S.grp)ps.forEach((p,i)=>{if(i&&mod(p,m)!==mod(ps[i-1],m))line(x,[[lw-84,top+i*ch],[lw+ds.length*cw,top+i*ch]],P.bg,2)});
+ S.geo={lw,top,cw,ch,ds,ps};
+ const sp=[],ine=[];for(let r=1;r<m;r++)if(gcd(r,m)===1)(kron(sel,r)>0?sp:ine).push(r);const rm=PR.filter(p=>p<=m&&m%p===0);
+ $('#s-sel').innerHTML=`<b>${fieldName(sel)}, d = ${neg(sel)}.</b> For p ∤ ${m}: p splits ⇔ p mod ${m} ∈ {${sp.join(', ')}}; p is inert ⇔ p mod ${m} ∈ {${ine.join(', ')}}. Ramified: ${rm.join(', ')}.`}};
+
+/* ---------- 4. gaussian & eisenstein primes ---------- */
+const G={ring:'i',R:32,pts:[]};
+V.gaussian={init(){$('#g-ring').onchange=e=>{G.ring=e.target.value;this.draw()};$('#g-r').oninput=e=>{G.R=+e.target.value;this.draw()};
+ const cv=$('#g-c');cv.onpointermove=e=>{const [u,v]=at(cv,e),q=near(G.pts,u,v,16);if(!q)return;const z=G.ring==='i'?`${neg(q.a)} ${q.b<0?'−':'+'} ${Math.abs(q.b)}i`:`${neg(q.a)} ${q.b<0?'−':'+'} ${Math.abs(q.b)}ω`;
+ $('#g-out').innerHTML=`π = <b>${z}</b>, N(π) = ${q.n}. `+(q.t==='split'?`It lies over ${q.p}, which splits as ${q.p} = π·π̄ (up to a unit) because ${q.p} ≡ 1 mod ${G.ring==='i'?4:3}.`:q.t==='inert'?`This is ${q.p} times a unit. ${q.p} ≡ ${G.ring==='i'?'3 mod 4':'2 mod 3'} stays prime, with residue field F<sub>${q.p}²</sub>.`:`The ramified prime: ${G.ring==='i'?'2 = −i(1 + i)²':'3 = −ω²(1 − ω)²'}.`)}},
+draw(){const cv=$('#g-c'),[x,w,h]=setup(cv),R=G.R,s=Math.min(w,h)/(2*R+2),cx=w/2,cy=h/2,r3=Math.sqrt(3)/2,pts=[],cnt={split:0,inert:0,ram:0};
+ line(x,[[0,cy],[w,cy]],P.line);line(x,[[cx,0],[cx,h]],P.line);
+ if(G.ring==='w'){for(const a of[Math.PI/3,2*Math.PI/3])line(x,[[cx-Math.cos(a)*w,cy+Math.sin(a)*w],[cx+Math.cos(a)*w,cy-Math.sin(a)*w]],P.line)}
+ const B=Math.ceil(R*1.2)+1;
+ for(let a=-B;a<=B;a++)for(let b=-B;b<=B;b++){let n,u,v,p,t;
+  if(G.ring==='i'){n=a*a+b*b;u=a;v=b}else{n=a*a-a*b+b*b;u=a-b/2;v=b*r3}
+  if(n>R*R||n<2)continue;
+  if(isP(n)){p=n;t=(G.ring==='i'?n===2:n===3)?'ram':'split'}
+  else{const q=Math.round(Math.sqrt(n));if(q*q!==n||!isP(q))continue;
+   if(G.ring==='i'){if(q%4!==3||(a&&b))continue}else if(q%3!==2||!((Math.abs(a)===q&&b===0)||(a===0&&Math.abs(b)===q)||a===b))continue;p=q;t='inert'}
+  pts.push({a,b,n,p,t,X:cx+u*s,Y:cy-v*s});cnt[t]++}
+ const rr=Math.max(1.6,Math.min(6,s*.42));for(const q of pts)dot(x,q.X,q.Y,rr,tcol(q.t));
+ G.pts=pts;$('#g-cnt').innerHTML=`With N(π) ≤ ${R*R}: <b>${cnt.split}</b> over split primes, <b>${cnt.inert}</b> over inert primes, <b>${cnt.ram}</b> ramified.`}};
+
+/* ---------- 5. spec picture ---------- */
+const SP={d:-4,P:50,xs:[]};
+V.spec={init(){const s=$('#sp-d');s.innerHTML=[-4,-3,-20,-23,-84,5,8,13,21,60].map(d=>`<option value="${d}">${fieldName(d)}, d = ${neg(d)}</option>`).join('');s.value=SP.d;
+ s.onchange=()=>{SP.d=+s.value;this.draw()};$('#sp-p').oninput=e=>{SP.P=+e.target.value;this.draw()};
+ const cv=$('#sp-c'),pick=e=>{const [u]=at(cv,e);let b=null,bd=1e9;for(const q of SP.xs){const dd=Math.abs(q.X-u);if(dd<bd){bd=dd;b=q}}if(b)this.info(b.p)};cv.onpointermove=pick;cv.onclick=pick;this.info(5)},
+info(p){const d=SP.d,m=d%4?d:d/4,t=kron(d,p),sm='√'+neg(m);let s;
+ if(t>0){let g;if(p===2)g=`(2, (1 + √${neg(d)})/2) and (2, (1 − √${neg(d)})/2)`;else{let r=0;while((r*r-m)%p!==0||r===0&&mod(m,p)!==0)r++;g=`𝔭 = (${p}, ${sm} − ${r}) and 𝔭̄ = (${p}, ${sm} + ${r})`}s=`${p}O<sub>K</sub> = 𝔭𝔭̄ <b>splits</b>: ${g}. Two points, each with residue field F<sub>${p}</sub>. Frobenius = 1.`}
+ else if(t<0)s=`${p} is <b>inert</b>: ${p}O<sub>K</sub> stays prime. One point with residue field F<sub>${p}²</sub>. Frobenius = σ: ${sm} ↦ −${sm}.`;
+ else s=`${p} <b>ramifies</b>: ${p}O<sub>K</sub> = 𝔭² with 𝔭 = (${p}, ${p===2?(mod(m,4)===3?'1 + '+sm:sm):sm}). The two sheets meet. Inertia group = all of Gal(K/Q).`;
+ $('#sp-out').innerHTML=`(${neg(d)} | ${p}) = ${t>0?'+1':neg(t)}. `+s},
+draw(){const d=SP.d,ps=PR.filter(p=>p<=SP.P),cv=$('#sp-c'),[x,w,h]=setup(cv),x0=96,sp=(w-x0-16)/ps.length,XP=i=>x0+(i+.5)*sp,yB=h*.8,yT=h*.4,g=Math.min(h*.13,56);
+ const ram=ps.map((p,i)=>kron(d,p)===0?XP(i):null).filter(v=>v!==null),del=u=>{if(!ram.length)return g;let m2=1e9;for(const r of ram)m2=Math.min(m2,Math.abs(u-r));return g*(1-Math.exp(-((m2/Math.max(sp*1.4,26))**2)))};
+ for(const sg of[1,-1]){const pp=[];for(let u=x0-36;u<=w-8;u+=2)pp.push([u,yT+sg*del(u)]);line(x,pp,P.ink,1.6)}
+ line(x,[[x0-36,yB],[w-8,yB]],P.ink,1.6);
+ txt(x,'Spec O_K',12,yT+5,P.ink,'left','600 14px Inter,sans-serif');txt(x,'Spec Z',12,yB+5,P.ink,'left','600 14px Inter,sans-serif');
+ const xg=x0-22;x.globalAlpha=.3;dot(x,xg,yB,7,P.mute);dot(x,xg,yT,7,P.mute);x.globalAlpha=1;txt(x,'(0)',xg,yB+24,P.mute,'center');
+ const seen={},xs=[];
+ ps.forEach((p,i)=>{const t=kron(d,p),u=XP(i),dl=del(u),key=t>0?'split':t<0?'inert':'ramified';
+  line(x,[[u,yT+g+8],[u,yB-6]],P.line,1,[3,4]);dot(x,u,yB,3.6,P.ink);
+  if(sp>=17||i%2===0)txt(x,String(p),u,yB+22,P.mute,'center');
+  if(t>0){dot(x,u,yT-dl,5.5,P.blue);dot(x,u,yT+dl,5.5,P.blue)}else if(t<0){dot(x,u,yT,5.5,P.red);ring(x,u,yT,10,P.red,1.6)}else{dot(x,u,yT,6.5,P.gold);ring(x,u,yT,11,P.gold,1.2)}
+  if(!seen[key]){seen[key]=1+Object.keys(seen).length;txt(x,key,u,yT-g-16-(seen[key]-1)*18,tcol(t),'center','600 13px Inter,sans-serif');line(x,[[u,yT-g-10-(seen[key]-1)*18],[u,yT-dl-8]],tcol(t),1)}
+  xs.push({p,X:u})});
+ SP.xs=xs}};
+
+/* ---------- 6. x^3 - 2 ---------- */
+const K={N:6000,p:31,g:[0,1,2],anim:null,eta:null};
+const PERMS=[[[0,1,2],'e','111'],[[1,2,0],'(1 2 3)','3'],[[2,0,1],'(1 3 2)','3'],[[0,2,1],'(2 3)','12'],[[2,1,0],'(1 3)','12'],[[1,0,2],'(1 2)','12']];
+const TYPE={'111':['splits completely','three roots (1 + 1 + 1)',2,'blue'],'12':['has exactly one root','one root (1 + 2)',0,'gold'],'3':['is irreducible','no root (3)',-1,'red']};
+V.cubic={init(){K.eta=etaCoeffs(20000);
+ $('#k-n').oninput=e=>{K.N=+e.target.value;this.draw()};
+ $('#k-p').onchange=e=>{K.p=Math.round(+e.target.value);this.pinfo();this.draw()};
+ $('#k-s').onclick=()=>this.apply('s');$('#k-t').onclick=()=>this.apply('t');$('#k-reset').onclick=()=>{K.g=[0,1,2];this.draw()};
+ $('#k-grp').onclick=e=>{const b=e.target.closest('button');if(b){K.g=PERMS[+b.dataset.i][0].slice();this.draw()}};
+ this.table();this.pinfo()},
+apply(type){if(K.anim)return;const from=K.g.slice(),to=from.map(j=>type==='s'?(j+1)%3:(3-j)%3);if(still){K.g=to;this.draw();return}const t0=performance.now();K.anim={type,from,t:0};
+ const f=t=>{K.anim.t=Math.min(1,(t-t0)/800);this.droots();if(K.anim.t<1)requestAnimationFrame(f);else{K.anim=null;K.g=to;this.draw()}};requestAnimationFrame(f)},
+pinfo(){const p=K.p;if(!isP(p)){$('#k-pout').textContent=`${p} is not prime.`;return}if(p===2||p===3){$('#k-pout').innerHTML=`${p} divides the discriminant −108: <b>ramified</b>, so Frobenius is only defined up to inertia.`;return}
+ const t=cubType(p),T=TYPE[t],r=rep27(p);$('#k-pout').innerHTML=`x³ − 2 mod ${p}: <b>${T[1]}</b>. Frob<sub>${p}</sub> is ${t==='111'?'the identity':t==='3'?'a 3-cycle':'a transposition'}, tr ρ = ${neg(T[2])}, and a<sub>${p}</sub>(η(6z)η(18z)) = ${neg(K.eta[p])}. `+(p%3===1?(r?`${p} = ${r[0]}² + 27·${r[1]}².`:`${p} is not of the form x² + 27y².`):'')},
+table(){const rows=PR.filter(p=>p>=5).slice(0,22).map(p=>{const t=cubType(p),T=TYPE[t],r=rep27(p);return `<tr><td>${p}</td><td>${T[1]}</td><td>${t==='111'?'e':t==='3'?'3-cycle':'transposition'}</td><td>${neg(T[2])}</td><td>${neg(K.eta[p])}</td><td>${r?`${r[0]}² + 27·${r[1]}²`:'—'}</td></tr>`}).join('');
+ $('#k-tab').innerHTML=`<thead><tr><th>p</th><th>x³ − 2 mod p</th><th>Frob<sub>p</sub></th><th>tr ρ</th><th>a<sub>p</sub> of η(6z)η(18z)</th><th>p = x² + 27y²</th></tr></thead><tbody>${rows}</tbody>`},
+droots(){const cv=$('#k-roots'),[x,w,h]=setup(cv),cx=w/2,cy=h/2,s=Math.min(w,h)*.3,r=Math.cbrt(2);
+ line(x,[[0,cy],[w,cy]],P.line);line(x,[[cx,0],[cx,h]],P.line);ring(x,cx,cy,r*s*.85,P.line,1);
+ const pos=j=>[cx+Math.cos(2*Math.PI*j/3)*s,cy-Math.sin(2*Math.PI*j/3)*s];
+ line(x,[pos(0),pos(1),pos(2),pos(0)],P.line,1.2);
+ const cols=[P.blue,P.mag,P.gold],names=['α','αω','αω²'],A=K.anim;
+ for(let k=0;k<3;k++){let u,v;if(A){const j=A.from[k],th=2*Math.PI*j/3;if(A.type==='s'){const t2=th+2*Math.PI/3*A.t;u=cx+Math.cos(t2)*s;v=cy-Math.sin(t2)*s}else{u=cx+Math.cos(th)*s;v=cy-Math.sin(th)*s*Math.cos(Math.PI*A.t)}}else[u,v]=pos(K.g[k]);
+  dot(x,u,v,9,cols[k]);txt(x,`${k+1}: ${names[k]}`,u+(u>=cx?14:-14),v-12,cols[k],u>=cx?'left':'right','600 15px Inter,sans-serif')}
+ txt(x,'roots of x³ − 2 in C',12,22,P.mute)},
+draw(){this.droots();const ix=PERMS.findIndex(q=>q[0].join()===K.g.join()),e=PERMS[ix];
+ $('#k-rout').innerHTML=`Current automorphism: <b>${e[1]}</b> on the labels 1, 2, 3, the Frobenius class of primes p where x³ − 2 mod p ${TYPE[e[2]][0]}.`;
+ const pt=isP(K.p)&&K.p>3?cubType(K.p):null;
+ $('#k-grp').innerHTML=PERMS.map((q,i)=>`<button data-i="${i}" aria-pressed="${i===ix}" style="border-left-color:var(--${TYPE[q[2]][3]})${pt===q[2]?';outline:2px dashed var(--'+TYPE[q[2]][3]+')':''}">${q[1]}</button>`).join('');
+ const cv=$('#k-prop'),[x,w,h]=setup(cv),N=K.N,ps=PR.filter(p=>p>=5&&p<=N),pl=44,pr=46,pt2=14,pb=26,X=p=>pl+(p/N)*(w-pl-pr),Y=v=>pt2+(1-v/.75)*(h-pt2-pb);
+ for(const v of[1/6,1/3,1/2])line(x,[[pl,Y(v)],[w-pr,Y(v)]],P.line,1,[4,4]);
+ txt(x,'0',pl,h-8,P.mute,'center');txt(x,String(N),w-pr,h-8,P.mute,'center');txt(x,'p',(pl+w-pr)/2,h-8,P.mute,'center');
+ const c={'111':0,'12':0,'3':0},ln={'111':[],'12':[],'3':[]};let n=0,mt=0,gs=0;
+ for(const p of ps){const t=cubType(p);c[t]++;n++;for(const k in c)ln[k].push([X(p),Y(c[k]/n)]);if(TYPE[t][2]===K.eta[p])mt++;if((t==='111')===(rep27(p)!==null))gs++}
+ for(const k of['111','12','3']){const col=P[TYPE[k][3]];line(x,ln[k],col,2);const fr={'111':'1/6','12':'1/2','3':'1/3'}[k];txt(x,fr,w-pr+6,Y({'111':1/6,'12':1/2,'3':1/3}[k])+5,col,'left','600 14px Inter,sans-serif')}
+ txt(x,'share of primes, by factorisation type',pl+6,pt2+14,P.mute);
+ $('#k-sum').innerHTML=`<span class="sw" style="background:var(--blue)"></span>three roots ${(c['111']/n*100).toFixed(1)}% · <span class="sw" style="background:var(--gold)"></span>one root ${(c['12']/n*100).toFixed(1)}% · <span class="sw" style="background:var(--red)"></span>no root ${(c['3']/n*100).toFixed(1)}%, over the ${n} primes 5 ≤ p ≤ ${N}. Trace of Frobenius equals a<sub>p</sub> of η(6z)η(18z) for <b>${mt} of ${n}</b>, and "splits completely ⇔ p = x² + 27y²" holds for <b>${gs} of ${n}</b>.`}};
+
+/* ---------- 7. CM points ---------- */
+const M={D:-23,all:true,X:800,pts:[],cache:{}};
+const tau=([a,b],D)=>({u:-b/(2*a),v:Math.sqrt(-D)/(2*a)});
+V.cm={init(){const set=D=>{D=Math.round(D);if(!(D<0&&isFund(D))){$('#m-out').textContent=`${neg(D)} is not a negative fundamental discriminant.`;return}M.D=D;$('#m-d').value=D;this.draw()};
+ $('#m-d').onchange=e=>set(+e.target.value);$('#m-pre').onclick=e=>{const b=e.target.closest('button');if(b)set(+b.textContent)};
+ $('#m-all').onchange=e=>{M.all=e.target.checked;this.draw()};$('#m-x').oninput=e=>{M.X=+e.target.value;this.draw()};
+ const cv=$('#m-c');cv.onpointermove=e=>{const [u,v]=at(cv,e),q=near(M.pts,u,v,12);if(q)this.info(q)}},
+info(q){const [a,b,c]=q.f;$('#m-out').innerHTML=`D = ${neg(q.D)}, h = ${forms(q.D).length}. Form (${a}, ${neg(b)}, ${c}) ↦ τ = ${neg(q.u.toFixed(4))} + ${q.v.toFixed(4)}i.`},
+draw(){const cv=$('#m-c'),[x,w,h]=setup(cv),F=forms(M.D).map(f=>({f,D:M.D,...tau(f,M.D)}));let all=[];
+ if(M.all){if(!M.cache[M.X]){const o=[];for(const D of fundList(-M.X,-3))for(const f of forms(D))o.push({f,D,...tau(f,D)});M.cache[M.X]=o}all=M.cache[M.X]}
+ const ym=Math.max(2.2,...F.map(q=>q.v*1.2),...(all.length?[Math.sqrt(M.X)/2*1.1]:[])),y0=.72,l0=Math.log(y0),l1=Math.log(ym);
+ const X=u=>w/2+u*(w-40)/1.76,Y=v=>h-26-(Math.log(v)-l0)/(l1-l0)*(h-42);
+ for(const g of[1,2,5,10,20]){if(g>ym)continue;line(x,[[0,Y(g)],[w,Y(g)]],P.line,1);txt(x,`Im τ = ${g}`,6,Y(g)-5,P.mute)}
+ const fd=[[X(-.5),Y(ym)]];for(let i=0;i<=60;i++){const u=-.5+i/60;fd.push([X(u),Y(Math.sqrt(1-u*u))])}fd.push([X(.5),Y(ym)]);
+ x.beginPath();fd.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.globalAlpha=.13;x.fillStyle=P.blue;x.fill();x.globalAlpha=1;line(x,fd,P.blue,1.8);
+ for(const c of[-1,0,1]){const pp=[];for(let i=0;i<=200;i++){const u=-.88+1.76*i/200,r=1-(u-c)**2;if(r<=y0*y0){if(pp.length>1)line(x,pp,P.mute,1,[3,4]);pp.length=0;continue}pp.push([X(u),Y(Math.sqrt(r))])}if(pp.length>1)line(x,pp,P.mute,1,[3,4])}
+ for(const u of[-.5,.5])txt(x,u<0?'−1/2':'1/2',X(u),h-8,P.mute,'center');txt(x,'0',X(0),h-8,P.mute,'center');txt(x,'i',X(0)+6,Y(1)+16,P.blue,'left','600 14px Inter,sans-serif');
+ x.globalAlpha=.55;for(const q of all){q.X=X(q.u);q.Y=Y(q.v);dot(x,q.X,q.Y,2.2,P.mute)}x.globalAlpha=1;
+ for(const q of F){q.X=X(q.u);q.Y=Y(q.v);dot(x,q.X,q.Y,6.5,P.mag);ring(x,q.X,q.Y,6.5,P.bg,1.5);if(F.length<=12)txt(x,`(${q.f[0]}, ${neg(q.f[1])}, ${q.f[2]})`,q.X+9,q.Y-8,P.mag,'left','600 13px Inter,sans-serif')}
+ M.pts=[...F,...all];
+ $('#m-out').innerHTML=`<b>D = ${neg(M.D)}: h = ${F.length}.</b> Reduced forms ${F.slice(0,8).map(q=>`(${q.f[0]}, ${neg(q.f[1])}, ${q.f[2]})`).join(', ')}${F.length>8?', …':''}.`+(M.all?` Grey: all ${all.length} CM points with |D| ≤ ${M.X}.`:'')}};
+
+/* ---------- 8. Cohen–Lenstra ---------- */
+const CL={X:200000,h:null,n:[],hs:[],x:199526};
+const clPred=p=>{let q=1;for(let i=1;i<80;i++)q*=1-p**-i;return 1-q};
+V['cohen-lenstra']={init(){const X=CL.X,h=new Int32Array(X+1);let a=1;
+ const step=()=>{const t=performance.now();while(3*a*a<=X&&performance.now()-t<35){hForA(h,X,a);a++}
+  if(3*a*a<=X){$('#cl-out').textContent=`Counting reduced forms… ${Math.round(100*a/Math.sqrt(X/3))}%`;setTimeout(step,0);return}
+  const sq=new Uint8Array(X+1);for(let q=2;q*q<=X;q++)for(let j=q*q;j<=X;j+=q*q)sq[j]=1;
+  for(let n=3;n<=X;n++){let f=false;if(n%4===3)f=!sq[n];else if(n%4===0){const m=n/4,r=m%4;f=(r===1||r===2)&&!sq[m]}if(f){CL.n.push(n);CL.hs.push(h[n])}}
+  CL.h=h;this.draw()};
+ $('#cl-x').oninput=e=>{CL.x=Math.round(10**+e.target.value);this.draw()};step()},
+draw(){if(!CL.h)return;const x0=CL.x;let k=0;while(k<CL.n.length&&CL.n[k]<=x0)k++;const hs=CL.hs.slice(0,k);
+ $('#cl-n').innerHTML=`<b>${k.toLocaleString()}</b> fields Q(√D), D fundamental, −${x0.toLocaleString()} ≤ D < 0.`;
+ $('#cl-bars').innerHTML=[3,5,7,11].map(p=>{const e=hs.filter(v=>v%p===0).length/k,pr=clPred(p),sc=v=>Math.min(100,v/.5*100);return `<div class="bar"><span>p = ${p}</span><div><i style="width:${sc(e)}%;background:var(--blue)"></i></div><b>${(e*100).toFixed(1)}%</b></div><div class="bar" style="margin-top:-6px"><span></span><div><i style="width:${sc(pr)}%;background:var(--gold)"></i></div><span style="color:var(--mute)">${(pr*100).toFixed(1)}%</span></div>`}).join('')+`<p class="note"><span class="sw" style="background:var(--blue)"></span>data <span class="sw" style="background:var(--gold);margin-left:10px"></span>Cohen–Lenstra. For comparison, 1/p would be 33.3%, 20%, 14.3% and 9.1%.</p>`;
+ const ones=[];for(let i=0;i<k;i++)if(CL.hs[i]===1)ones.push(-CL.n[i]);$('#cl-one').innerHTML=`h(D) = 1 for exactly ${ones.length} of them: <b>${ones.map(neg).join(', ')}</b>. Heegner, Baker and Stark proved the list is complete.`;
+ const cv=$('#cl-c'),[x,w,h]=setup(cv),pl=48,pr=60,pt=16,pb=28,lx0=Math.log10(200),lx1=Math.log10(x0),X=n=>pl+(Math.log10(n)-lx0)/(lx1-lx0)*(w-pl-pr),Y=v=>pt+(1-v/.5)*(h-pt-pb);
+ for(const v of[.1,.2,.3,.4])txt(x,`${v*100}%`,pl-8,Y(v)+4,P.mute,'right');
+ for(const[p,c]of[[3,P.blue],[5,P.mag]]){const pr2=clPred(p);line(x,[[pl,Y(pr2)],[w-pr,Y(pr2)]],P.gold,1.4,[5,4]);const pp=[];let cnt=0;for(let i=0;i<k;i++){if(CL.hs[i]%p===0)cnt++;if(CL.n[i]>=200&&(i%25===0||i===k-1))pp.push([X(CL.n[i]),Y(cnt/(i+1))])}line(x,pp,c,2);txt(x,`${p} | h`,w-pr+6,pp.length?pp[pp.length-1][1]+5:0,c,'left','600 14px Inter,sans-serif')}
+ for(const e of[3,4,5])if(10**e<=x0)txt(x,`10${sup(e)}`,X(10**e),h-8,P.mute,'center');txt(x,'|D| ≤',pl,h-8,P.mute,'left');
+ $('#cl-out').innerHTML=`Running share of fields with 3 | h and 5 | h as |D| grows. The dashed gold lines are the Cohen–Lenstra limits, ${(clPred(3)*100).toFixed(2)}% and ${(clPred(5)*100).toFixed(2)}%.`}};
+
+/* ---------- 9. regulator ---------- */
+const RG={R:2,b:0,pts:[]};
+const LG=a=>[1,2,3].map(j=>Math.log(Math.abs(2*Math.cos(2*Math.PI*a*j/7)))),LA=LG(1),LB=LG(2),REG=Math.abs(LA[0]*LB[1]-LA[1]*LB[0]);
+const prj=l=>[(l[0]-l[1])/Math.SQRT2,(l[0]+l[1]-2*l[2])/Math.sqrt(6)];
+const BAS=[[[1,0],[0,1]],[[1,0],[1,1]],[[2,1],[1,1]]];
+V.regulator={init(){$('#r-b').onchange=e=>{RG.b=+e.target.value;this.draw()};$('#r-z').oninput=e=>{RG.R=+e.target.value;this.draw()};
+ $('#r-k').innerHTML=`R<sub>K</sub> = ${REG.toFixed(6)}`;
+ const cv=$('#r-c');cv.onpointermove=e=>{const [u,v]=at(cv,e),q=near(RG.pts,u,v,14);if(!q)return;const sg=[1,2,3].map(j=>(2*Math.cos(2*Math.PI*j/7))**q.m*(2*Math.cos(4*Math.PI*j/7))**q.n);
+  $('#r-out').innerHTML=`u = θ₁${sup(q.m)}θ₂${sup(q.n)}: σ(u) = (${sg.map(s=>neg(s.toPrecision(5))).join(', ')}), product ${neg(Math.round(sg[0]*sg[1]*sg[2]))}. Log vector (${sg.map(s=>neg(Math.log(Math.abs(s)).toFixed(3))).join(', ')}), which sums to 0.`}},
+draw(){const cv=$('#r-c'),[x,w,h]=setup(cv),s=Math.min(w,h)/(2*RG.R),cx=w/2,cy=h/2,X=u=>cx+u*s,Y=v=>cy-v*s,lv=(m,n)=>[0,1,2].map(j=>m*LA[j]+n*LB[j]);
+ for(const [dv,lab] of[[prj([0,1,-1]),'|σ₁| = 1'],[prj([1,0,-1]),'|σ₂| = 1'],[prj([1,-1,0]),'|σ₃| = 1']]){const L2=Math.hypot(...dv),d=[dv[0]/L2,dv[1]/L2],e=RG.R*1.6;line(x,[[X(-d[0]*e),Y(-d[1]*e)],[X(d[0]*e),Y(d[1]*e)]],P.mute,1,[4,5]);const k=RG.R*.85;txt(x,lab,X(d[0]*k)+6,Y(d[1]*k)-6,P.mute)}
+ const [b1,b2]=BAS[RG.b],v1=prj(lv(...b1)),v2=prj(lv(...b2));
+ x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(v1[0]),Y(v1[1]));x.lineTo(X(v1[0]+v2[0]),Y(v1[1]+v2[1]));x.lineTo(X(v2[0]),Y(v2[1]));x.closePath();x.globalAlpha=.2;x.fillStyle=P.blue;x.fill();x.globalAlpha=1;x.strokeStyle=P.blue;x.lineWidth=1.6;x.stroke();
+ const pts=[];for(let m=-30;m<=30;m++)for(let n=-30;n<=30;n++){const p=prj(lv(m,n));if(Math.abs(p[0])*s>w/2+8||Math.abs(p[1])*s>h/2+8)continue;const q={m,n,X:X(p[0]),Y:Y(p[1])};pts.push(q);dot(x,q.X,q.Y,m===0&&n===0?5:3.2,m===0&&n===0?P.ink:P.mute)}
+ RG.pts=pts;
+ const arrow=(v,lab)=>{line(x,[[X(0),Y(0)],[X(v[0]),Y(v[1])]],P.mag,2.6);dot(x,X(v[0]),Y(v[1]),5,P.mag);txt(x,lab,X(v[0])+8,Y(v[1])-8,P.mag,'left','600 14px Inter,sans-serif')};
+ const nm=([m,n])=>`θ₁${m===1?'':sup(m)}${n?'θ₂'+(n===1?'':sup(n)):''}`;arrow(v1,nm(b1));arrow(v2,nm(b2));txt(x,'±1',X(0)-8,Y(0)+18,P.ink,'right');
+ $('#r-out').innerHTML=`Shaded cell: area ${(Math.abs(v1[0]*v2[1]-v1[1]*v2[0])).toFixed(6)} = √3 · R<sub>K</sub>, the same for every basis. Hover a unit to see its embeddings.`}};
+
+/* ---------- 10. Z_p, Hensel, Bruhat–Tits ---------- */
+const ZP={p:5,c:[1,0,1],K:4,lv:null,tr:2};
+const ZPRE=[['x² + 1 at p = 5','1,0,1',5],['x² − 2 at p = 7','1,0,-2',7],['x³ − 2 at p = 5','1,0,0,-2',5],['x² + 1 at p = 3 (no root)','1,0,1',3],['x² − 17 at p = 2 (f′ ≡ 0)','1,0,-17',2],['x² − 5 at p = 5 (ramified)','1,0,-5',5],['x² + x + 1 at p = 7','1,1,1',7]];
+V.zp={init(){const s=$('#z-f');s.innerHTML=ZPRE.map((q,i)=>`<option value="${i}">${q[0]}</option>`).join('');
+ s.onchange=()=>{const q=ZPRE[+s.value];$('#z-cf').value=q[1];$('#z-p').value=q[2];this.read();this.draw()};
+ $('#z-cf').onchange=()=>{this.read();this.draw()};$('#z-p').onchange=()=>{this.read();this.draw()};$('#z-k').oninput=()=>{this.read();this.draw()};$('#z-tr').oninput=e=>{ZP.tr=+e.target.value;this.dtree()};
+ const cv=$('#z-c');cv.onpointermove=e=>this.hover(e);this.read()},
+read(){const c=$('#z-cf').value.split(/[ ,;]+/).filter(Boolean).map(Number);if(!c.length||c.some(v=>!Number.isInteger(v))||c[0]===0){$('#z-list').textContent='Enter integer coefficients with a non-zero leading term.';return}
+ ZP.c=c;ZP.p=+$('#z-p').value;const kmax=Math.max(1,Math.floor(Math.log(3200)/Math.log(ZP.p)));$('#z-k').max=kmax;ZP.K=Math.min(+$('#z-k').value,kmax);$('#z-tr').max=ZP.p<=3?4:3;
+ const p=BigInt(ZP.p),Pw=[1n];for(let k=1;k<=ZP.K;k++)Pw.push(Pw[k-1]*p);const ev=r=>{let s=0n;for(const a of c)s=s*r+BigInt(a);return s};
+ const Lv=[[0n]];for(let k=1;k<=ZP.K;k++){const nx=[];for(const r of Lv[k-1])for(let t=0n;t<p;t++){const s2=r+t*Pw[k-1];if(ev(s2)%Pw[k]===0n)nx.push(s2)}Lv.push(nx)}ZP.lv=Lv;ZP.ev=ev},
+digits(r,k){const o=[];let n=BigInt(r);const p=BigInt(ZP.p);for(let i=0;i<k;i++){o.push(Number(n%p));n/=p}return o},
+hover(e){const cv=$('#z-c'),[u,v]=at(cv,e),g=ZP.g;if(!g)return;const dx=u-g.cx,dy=v-g.cy,rad=Math.hypot(dx,dy),k=Math.ceil((rad-g.r0)/g.bw);if(k<1||k>ZP.K)return;
+ let fr=(Math.atan2(dy,dx)+Math.PI/2)/(2*Math.PI);fr=fr-Math.floor(fr);const ds=[];let r=0n,pw=1n;for(let i=0;i<k;i++){fr*=ZP.p;const d=Math.min(ZP.p-1,Math.floor(fr));fr-=d;ds.push(d);r+=BigInt(d)*pw;pw*=BigInt(ZP.p)}
+ const val=vp(ZP.ev(r),ZP.p);$('#z-out').innerHTML=`r ≡ <b>${r}</b> mod ${ZP.p}${sup(k)}, p-adic digits ${ds.join(' ')} (lowest first). v<sub>${ZP.p}</sub>(f(${r})) = ${val===Infinity?'∞':val}${val>=k?', so r is a root mod '+ZP.p+sup(k):''}.`},
+draw(){if(!ZP.lv)return;const cv=$('#z-c'),[x,w,h]=setup(cv),cx=w/2,cy=h/2,Rr=Math.min(w,h)/2-8,r0=Rr*.13,K=ZP.K,bw=(Rr-r0)/K,p=ZP.p,a0=-Math.PI/2;ZP.g={cx,cy,r0,bw};
+ for(let k=1;k<=K;k++){const ri=r0+(k-1)*bw,ro=r0+k*bw,n=p**k;
+  for(const r of ZP.lv[k]){const ds=this.digits(r,k);let fr=0,sc=1;for(const d of ds){sc/=p;fr+=d*sc}const a=a0+2*Math.PI*fr,b=a+2*Math.PI/n;x.beginPath();x.arc(cx,cy,ro-1,a,b);x.arc(cx,cy,ri+1,b,a,true);x.closePath();x.fillStyle=P.blue;x.globalAlpha=.45+.55*k/K;x.fill();x.globalAlpha=1}
+  if(n<=900){x.beginPath();for(let j=0;j<n;j++){const a=a0+2*Math.PI*j/n;x.moveTo(cx+Math.cos(a)*ri,cy+Math.sin(a)*ri);x.lineTo(cx+Math.cos(a)*ro,cy+Math.sin(a)*ro)}x.strokeStyle=P.line;x.lineWidth=k===1?1.6:1;x.stroke()}
+  ring(x,cx,cy,ro,P.line,1)}
+ ring(x,cx,cy,r0,P.line,1);txt(x,`Z${sub(p)}`,cx,cy+6,P.ink,'center','600 17px Space Grotesk,Inter,sans-serif');
+ if(bw>=20&&p<=11)for(let d=0;d<p;d++){const a=a0+2*Math.PI*(d+.5)/p;txt(x,String(d),cx+Math.cos(a)*(r0+bw/2),cy+Math.sin(a)*(r0+bw/2)+5,P.ink,'center','600 14px Inter,sans-serif')}
+ const Lv=ZP.lv,c=ZP.c,n=c.length-1,dc=c.slice(0,n).map((a,i)=>a*(n-i)),dv=r=>{let s=0n;for(const a of dc)s=s*r+BigInt(a);return s},P1=BigInt(p);
+ const simple=Lv[1].map(r=>`${r}${dv(r)%P1===0n?' (f′ ≡ 0: Hensel fails)':' (simple: unique lifts)'}`);
+ const exp=Lv[K].slice(0,6).map(r=>'…'+this.digits(r,K).reverse().join(' ')+sub(p));
+ $('#z-list').innerHTML=Lv.slice(1).map((L2,k)=>`mod ${p}${sup(k+1)}: <b>${L2.length}</b> root${L2.length===1?'':'s'}${L2.length&&L2.length<=8?' ('+L2.join(', ')+')':''}`).join('<br>')+(Lv[1].length?`<br>Roots mod ${p}: ${simple.join(', ')}.`:'')+(exp.length?`<br>Digits mod ${p}${sup(K)}, highest first: ${exp.join(', ')}`:'');
+ this.dtree()},
+dtree(){const cv=$('#z-t'),[x,w,h]=setup(cv),p=ZP.p,R=ZP.tr,cx=w/2,cy=h/2,st=(Math.min(w,h)/2-12)/R;
+ const nodes=[];
+ const lay=(k,a0,a1,px,py)=>{if(k>R)return;const n=k===1?p+1:p;for(let i=0;i<n;i++){const a=a0+(a1-a0)*(i+.5)/n,u=cx+Math.cos(a)*k*st,v=cy+Math.sin(a)*k*st;line(x,[[px,py],[u,v]],P.mute,Math.max(.6,2.2-k*.45));nodes.push([u,v,k]);lay(k+1,a0+(a1-a0)*i/n,a0+(a1-a0)*(i+1)/n,u,v)}};
+ lay(1,-Math.PI/2,1.5*Math.PI,cx,cy);for(const [u,v,k] of nodes)dot(x,u,v,Math.max(1.6,4.5-k),k===R?P.blue:P.ink);dot(x,cx,cy,6,P.mag);txt(x,`[Z${sub(p)}²]`,cx+9,cy-9,P.mag,'left','600 13px Inter,sans-serif')}};
+
+/* ---------- 11. Newton polygons ---------- */
+const NPRE=[['x³ − 2, p = 2','1,0,0,-2',2],['(y − 1)³ − 2, p = 3','1,-3,3,-3',3],['5x² − 26x + 5, p = 5','5,-26,5',5],['x⁴ − 4x² + 32, p = 2','1,0,-4,0,32',2],['x² + 1, p = 5','1,0,1',5],['x³ + 6x + 2, p = 3','1,0,6,2',3]];
+V.newton={init(){$('#n-pre').innerHTML=NPRE.map((q,i)=>`<button data-i="${i}">${q[0]}</button>`).join('');
+ $('#n-pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=NPRE[+b.dataset.i];$('#n-cf').value=q[1];$('#n-p').value=q[2];this.draw()};
+ $('#n-cf').onchange=()=>this.draw();$('#n-p').onchange=()=>this.draw()},
+draw(){let c;try{c=$('#n-cf').value.split(/[ ,;]+/).filter(Boolean).map(s=>BigInt(s))}catch(e){c=null}if(!c||c.length<2||c[0]===0n){$('#n-out').textContent='Enter at least two integer coefficients, leading one non-zero.';return}
+ const p=+$('#n-p').value,n=c.length-1,pts=[];c.forEach((a,i)=>{if(a!==0n)pts.push([n-i,vp(a,p)])});pts.sort((a,b)=>a[0]-b[0]);const hl=lowerHull(pts);
+ const cv=$('#n-c'),[x,w,h]=setup(cv),vm=Math.max(2,...pts.map(q=>q[1]))+1,pl=48,pr=24,pt=20,pb=40,X=i=>pl+i/n*(w-pl-pr),Y=v=>pt+(1-v/vm)*(h-pt-pb);
+ for(let i=0;i<=n;i++){line(x,[[X(i),pt],[X(i),h-pb]],P.line,1);txt(x,String(i),X(i),h-pb+20,P.mute,'center')}for(let v=0;v<=vm;v++){line(x,[[pl,Y(v)],[w-pr,Y(v)]],P.line,1);txt(x,String(v),pl-10,Y(v)+5,P.mute,'right')}
+ txt(x,'i (power of x)',w-pr,h-6,P.mute,'right');txt(x,`v${sub(p)}(aᵢ)`,pl+6,pt-4,P.mute);
+ x.beginPath();hl.forEach(([i,v],k)=>k?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.lineTo(X(hl[hl.length-1][0]),Y(vm));x.lineTo(X(hl[0][0]),Y(vm));x.closePath();x.globalAlpha=.12;x.fillStyle=P.blue;x.fill();x.globalAlpha=1;
+ line(x,hl.map(([i,v])=>[X(i),Y(v)]),P.blue,3);for(const [i,v] of pts)dot(x,X(i),Y(v),6,hl.some(q=>q[0]===i)?P.blue:P.mute);
+ const segs=[];for(let k=1;k<hl.length;k++){const [i0,v0]=hl[k-1],[i1,v1]=hl[k],dn=i1-i0,nu=v0-v1,g=gcd(nu,dn)||1;segs.push({len:dn,num:nu/g,den:dn/g});const fr=nu===0?'0':`${nu<0?'':'−'}${Math.abs(nu/g)}${dn/g>1?'/'+dn/g:''}`;txt(x,`slope ${fr}`,(X(i0)+X(i1))/2+6,(Y(v0)+Y(v1))/2-10,P.mag,'left','600 14px Inter,sans-serif')}
+ const z=hl[0][0];$('#n-tab').innerHTML=`<thead><tr><th>Roots</th><th>Valuation</th><th>Consequence</th></tr></thead><tbody>${z?`<tr><td>${z}</td><td>∞</td><td>root 0</td></tr>`:''}${segs.map(s=>{const val=s.den===1?String(s.num):`${s.num}/${s.den}`;return `<tr><td>${s.len}</td><td>${neg(val)}</td><td>${s.den>1?`e divisible by ${s.den}`:s.num===0?'units':'integral'}</td></tr>`}).join('')}</tbody>`;
+ const tot=segs.length===1&&segs[0].den===n;$('#n-out').innerHTML=`f has degree ${n}. Over Q${sub(p)}, the roots fall into ${segs.length} group${segs.length===1?'':'s'} by valuation.`+(tot?` <b>One segment of slope −${segs[0].num}/${n}:</b> every root has ramification index ${n}, so Q${sub(p)}(α)/Q${sub(p)} is totally ramified.`:'')}};
+
+/* ---------- 12. solenoid ---------- */
+const O={p:2,N:5,a:.5,b:1.0,auto:true,pts:null,raf:0,drag:null};
+V.solenoid={init(){const cv=$('#o-c');
+ $('#o-p').onchange=e=>{O.p=+e.target.value;$('#o-n').max={2:7,3:5,5:4}[O.p];O.N=Math.min(O.N,+$('#o-n').max);$('#o-n').value=O.N;this.build();this.draw()};
+ $('#o-n').oninput=e=>{O.N=+e.target.value;this.build();this.draw()};$('#o-auto').onchange=e=>{O.auto=e.target.checked;this.spin()};
+ cv.onpointerdown=e=>{O.drag=[e.clientX,e.clientY,O.a,O.b];cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!O.drag)return;O.a=O.drag[2]+(e.clientX-O.drag[0])*.01;O.b=Math.max(-.2,Math.min(1.57,O.drag[3]+(e.clientY-O.drag[1])*.01));this.d3()};
+ cv.onpointerup=cv.onpointercancel=()=>{O.drag=null};
+ if(still){O.auto=false;$('#o-auto').checked=false}this.build();this.spin()},
+par(){return {2:[.52,.4],3:[.56,.4],5:[.6,.33]}[O.p]},
+build(){const p=O.p,N=O.N,[mu,la]=this.par(),R0=2.2,rt=.85,per=p**N,steps=Math.min(60000,Math.max(2400,per*72)),pts=new Float32Array((steps+1)*3);
+ for(let i=0;i<=steps;i++){const s=2*Math.PI*per*i/steps;let zr=0,zi=0,amp=mu,q=1;for(let k=1;k<=N;k++){q*=p;zr+=amp*Math.cos(s/q);zi+=amp*Math.sin(s/q);amp*=la}const r=R0+rt*zr;pts[3*i]=r*Math.cos(s);pts[3*i+1]=r*Math.sin(s);pts[3*i+2]=rt*zi}
+ O.pts=pts;$('#o-out').innerHTML=`Level ${N}: the curve winds ${per} time${per>1?'s':''} around before closing, and the cross-section has ${per} points. Drag to turn it.`},
+spin(){cancelAnimationFrame(O.raf);if(!O.auto)return;const f=()=>{if(cur!=='solenoid'||!O.auto)return;if(!O.drag)O.a+=.004;this.d3();O.raf=requestAnimationFrame(f)};O.raf=requestAnimationFrame(f)},
+d3(){const cv=$('#o-c'),[x,w,h]=setup(cv),s=Math.min(w,h)/(2*3.4),cx=w/2,cy=h/2,ca=Math.cos(O.a),sa=Math.sin(O.a),cb=Math.cos(O.b),sb=Math.sin(O.b);
+ const pr=(X3,Y3,Z3)=>{const x1=X3*ca-Y3*sa,y1=X3*sa+Y3*ca;return [cx+x1*s,cy-(Z3*cb+y1*sb)*s,y1*cb-Z3*sb]};
+ for(const [rr,zz] of[[2.2-.85,0],[2.2+.85,0],[2.2,.85],[2.2,-.85]]){const pp=[];for(let i=0;i<=120;i++){const t=2*Math.PI*i/120,q=pr(rr*Math.cos(t),rr*Math.sin(t),zz);pp.push([q[0],q[1]])}line(x,pp,P.line,1.2)}
+ const pts=O.pts,n=pts.length/3-1,ch=Math.max(30,Math.floor(n/900));x.lineWidth=O.N>5?1:1.5;x.strokeStyle=P.blue;
+ for(let i=0;i<n;i+=ch){x.beginPath();let dsum=0;for(let j=i;j<=Math.min(n,i+ch);j++){const q=pr(pts[3*j],pts[3*j+1],pts[3*j+2]);dsum+=q[2];j===i?x.moveTo(q[0],q[1]):x.lineTo(q[0],q[1])}const dep=dsum/(ch+1);x.globalAlpha=Math.max(.2,Math.min(1,.62-dep*.16));x.stroke()}
+ x.globalAlpha=1;const [mu,la]=this.par();let z0=0,amp=mu;for(let k=1;k<=O.N;k++){z0+=amp;amp*=la}const q0=pr(2.2+.85*z0,0,0);dot(x,q0[0],q0[1],5,P.mag)},
+draw(){this.d3();const cv=$('#o-x'),[x,w,h]=setup(cv),p=O.p,N=O.N,[mu,la]=this.par(),cx=w/2,cy=h/2,s=Math.min(w,h)/2-12;ring(x,cx,cy,s,P.ink,1.4);
+ for(let k=1;k<=N;k++){const n=p**k;for(let j=0;j<n;j++){let zr=0,zi=0,amp=mu,q=1;for(let i=1;i<=k;i++){q*=p;zr+=amp*Math.cos(2*Math.PI*j/q);zi+=amp*Math.sin(2*Math.PI*j/q);amp*=la}if(k<N)ring(x,cx+zr*s,cy-zi*s,la**k*s,P.line,1);else dot(x,cx+zr*s,cy-zi*s,Math.max(1.6,Math.min(5,la**k*s*.8)),P.blue)}}
+ txt(x,`slice at angle 0: ${p**N} points`,12,h-12,P.mute)}};
+
+/* ---------- 13. Hecke angles ---------- */
+const H={e:5,bins:36,th:null,ps:null};
+V.hecke={init(){const th=[],ps=[];for(const p of PR){if(p%4!==1)continue;const [a,b]=twoSq(p);th.push(Math.atan2(Math.min(a,b),Math.max(a,b)));ps.push(p)}H.th=th;H.ps=ps;
+ $('#h-n').oninput=e=>{H.e=+e.target.value;$('#h-nv').textContent=H.e;this.draw()};$('#h-b').oninput=e=>{H.bins=+e.target.value;this.draw()}},
+draw(){const N=10**H.e;let n=0;while(n<H.ps.length&&H.ps[n]<=N)n++;const th=H.th.slice(0,n),B=H.bins,cnt=new Array(B).fill(0),q=Math.PI/2;
+ for(const t of th){cnt[Math.min(B-1,Math.floor(t/q*B))]++;cnt[Math.min(B-1,Math.floor((q-t)/q*B))]++}
+ const cv=$('#h-h'),[x,w,h]=setup(cv),pl=40,pr=14,pt=14,pb=28,ex=2*n/B,ym=Math.max(...cnt,ex)*1.12,bw=(w-pl-pr)/B,Y=v=>pt+(1-v/ym)*(h-pt-pb);
+ cnt.forEach((c,i)=>{x.fillStyle=P.blue;x.fillRect(pl+i*bw+.5,Y(c),Math.max(1,bw-1),h-pb-Y(c))});
+ line(x,[[pl,Y(ex)],[w-pr,Y(ex)]],P.mag,2,[6,4]);txt(x,'uniform density',w-pr-4,pt+12,P.mag,'right','600 13px Inter,sans-serif');
+ txt(x,'0',pl,h-8,P.mute,'center');txt(x,'π/4',(pl+w-pr)/2,h-8,P.mute,'center');txt(x,'π/2',w-pr,h-8,P.mute,'center');txt(x,'θ',pl+8,pt+12,P.mute);
+ let D=0;const srt=[...th,...th.map(t=>q-t)].sort((a,b)=>a-b),m=srt.length;srt.forEach((t,i)=>{D=Math.max(D,Math.abs((i+1)/m-t/q),Math.abs(i/m-t/q))});
+ $('#h-out').innerHTML=`<b>${(2*n).toLocaleString()}</b> prime ideals over the ${n.toLocaleString()} split primes p ≤ ${Math.round(N).toLocaleString()}. Discrepancy sup|F(θ) − 2θ/π| = ${D.toFixed(4)}, against 1/√(2n) ≈ ${(1/Math.sqrt(2*n)).toFixed(4)}.`;
+ const c2=$('#h-w'),[y,w2,h2]=setup(c2),pl2=44,lN=Math.log10(Math.max(10,n)),X=k=>pl2+(Math.log10(k)/lN)*(w2-pl2-60),Y2=v=>14+(1-(v+.5))*(h2-40);
+ line(y,[[pl2,Y2(0)],[w2-60,Y2(0)]],P.line,1);for(const v of[-.4,.4])txt(y,neg(v),pl2-8,Y2(v)+4,P.mute,'right');
+ const env=[],env2=[];for(let i=0;i<=80;i++){const k=10**(lN*i/80);env.push([X(k),Y2(1/Math.sqrt(k))]);env2.push([X(k),Y2(-1/Math.sqrt(k))])}line(y,env,P.mute,1,[3,4]);line(y,env2,P.mute,1,[3,4]);
+ [[1,P.blue],[2,P.mag],[3,P.gold]].forEach(([k,c])=>{let s=0;const pp=[];for(let i=0;i<n;i++){s+=Math.cos(4*k*th[i]);const j=i+1;if(j<50||j%Math.max(1,Math.floor(n/700))===0||j===n)pp.push([X(j),Y2(Math.max(-.5,Math.min(.5,s/j)))])}line(y,pp,c,1.8);txt(y,`k = ${k}`,w2-54,Y2(0)+(k-2)*20+5,c,'left','600 13px Inter,sans-serif')});
+ for(let e=1;e<=Math.floor(lN);e++)txt(y,`n = 10${sup(e)}`,X(10**e),h2-6,P.mute,'center')}};
+
+/* ---------- 14. Euler products ---------- */
+const EU={d:-23,e:5,pr:null,L:0,h:0};
+const EDS=[-3,-4,-7,-8,-15,-20,-23,-47,-71,-84,-163,5,8,12,13,40,60,65,229,316];
+V.euler={init(){const s=$('#e-d');s.innerHTML=EDS.map(d=>`<option value="${d}">${fieldName(d)}, d = ${neg(d)}</option>`).join('');s.value=EU.d;
+ s.onchange=()=>{EU.d=+s.value;this.calc();this.draw()};$('#e-x').oninput=e=>{EU.e=+e.target.value;$('#e-xv').textContent=EU.e;this.draw()};this.calc()},
+calc(){const d=EU.d,pr=new Float64Array(PR.length);let v=1;PR.forEach((p,i)=>{v/=1-kron(d,p)/p;pr[i]=v});EU.pr=pr;EU.L=L1(d);
+ if(d<0){const w=d===-3?6:d===-4?4:2;EU.w=w;EU.h=EU.L*w*Math.sqrt(-d)/(2*Math.PI)}else{const E=unitOf(d%4?d:d/4);EU.E=E;EU.h=EU.L*Math.sqrt(d)/(2*Math.log(E.e1))}},
+draw(){const d=EU.d,N=10**EU.e;let n=0;while(n<PR.length&&PR[n]<=N)n++;const cv=$('#e-c'),[x,w,h]=setup(cv),pl=56,pr=24,pt=18,pb=30,ys=[...EU.pr.slice(0,n),EU.L];
+ const lo=Math.min(...ys),hi=Math.max(...ys),pad=(hi-lo)*.08||.05,y0=lo-pad,y1=hi+pad,lN=Math.log10(N),X=p=>pl+(Math.log10(p)-Math.log10(2))/(lN-Math.log10(2))*(w-pl-pr),Y=v=>pt+(1-(v-y0)/(y1-y0))*(h-pt-pb);
+ for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;line(x,[[pl,Y(v)],[w-pr,Y(v)]],P.line,1);txt(x,v.toFixed(3),pl-8,Y(v)+4,P.mute,'right')}
+ for(let e=1;e<=Math.floor(lN);e++)txt(x,`10${sup(e)}`,X(10**e),h-10,P.mute,'center');
+ line(x,[[pl,Y(EU.L)],[w-pr,Y(EU.L)]],P.mag,2,[6,4]);txt(x,`L(1, χ) = ${EU.L.toFixed(5)}`,w-pr-4,Y(EU.L)-8,P.mag,'right','600 14px Inter,sans-serif');
+ const pp=[],stp=Math.max(1,Math.floor(n/1500));for(let i=0;i<n;i++)if(i<200||i%stp===0||i===n-1)pp.push([X(PR[i]),Y(EU.pr[i])]);line(x,pp,P.blue,1.8);
+ const last=EU.pr[n-1],hr=Math.round(EU.h);$('#e-k').innerHTML=`h = ${hr}`;
+ $('#e-out').innerHTML=`Partial product up to ${Math.round(N).toLocaleString()}: <b>${last.toFixed(5)}</b>, against the exact L(1, χ<sub>${neg(d)}</sub>) = ${EU.L.toFixed(6)} (error ${neg((last-EU.L).toExponential(1))}). `+(d<0?`Then h = w√|d|·L/2π = ${EU.w}·√${-d}·L/2π = ${EU.h.toFixed(6)}.`:`With ε ≈ ${EU.E.e1.toPrecision(7)}, h = √d·L/(2 log ε) = ${EU.h.toFixed(6)}.`)}};
+
+/* ---------- routing ---------- */
+function go(){let id=location.hash.slice(1);if(!V[id])id='lattices';cur=id;$$('section.view').forEach(s=>s.hidden=s.id!==id);
+ $$('#nav a').forEach(a=>{if(a.hash==='#'+id){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')});
+ const v=V[id];pal();if(!v.ok){v.ok=1;v.init()}v.draw();if(id==='solenoid')V.solenoid.spin()}
+const redraw=()=>{if(cur){pal();V[cur].draw()}};let lastW=0;
+const ro=new ResizeObserver(()=>{const w=$('main').clientWidth;if(w!==lastW){lastW=w;redraw()}});ro.observe($('main'));
+const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+addEventListener('hashchange',go);go();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
