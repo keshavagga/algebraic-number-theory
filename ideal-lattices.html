@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ideals as lattices</title>
+<meta name="claude:search" content="An interactive algebraic number theory page. Pick an ideal class and see its lattice. A principal ideal meets its norm circle; the others miss it. Topics: Class group, reduced forms. A large live figure with controls and an explanation beside it, in blue and white; one page of the Number field atlas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ecf8);--mute:light-dark(#4a5170,#a3acd0);--strip:light-dark(#1240e0,#1838c8);--pale:light-dark(#eef2ff,#121a35);--line:light-dark(#c9d3f5,#2b3766);--title:light-dark(#1240e0,#8fb0ff);--blue:light-dark(#0a5cff,#6b97ff);--red:light-dark(#d9380f,#ff8a5c);--gold:light-dark(#a87200,#f2c14e);--mag:light-dark(#c2187a,#ff6fb5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.strip{background:var(--strip);color:#fff}
+.strip p{margin:8px 0 0;max-width:72ch;color:#dfe6ff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.strip{padding-block:14px 16px}
+.strip h1{font-size:clamp(26px,3.6vw,38px);text-wrap:balance;max-width:34ch}
+.home{color:#dfe6ff;font-size:14px;text-decoration:none;display:inline-block;padding-block:4px;margin-bottom:4px}
+.home:hover,.home:focus-visible{text-decoration:underline;outline:none}
+main{padding-block:20px 8px}
+.view{max-width:1300px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,350px);gap:20px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+figure{margin:0}
+figure h3{font-size:17px}
+canvas{display:block;width:100%;height:min(68vh,560px);background:var(--pale);border:1px solid var(--line)}
+canvas.sq{height:auto;aspect-ratio:1/1;max-height:640px}
+canvas.mid{height:min(42vh,300px)}
+canvas.drag{touch-action:none;cursor:grab}
+.out{margin-top:10px;font-size:15px;min-height:3.2em}
+.box .out{margin:0;min-height:0;overflow-wrap:anywhere}
+.out b,.note b{font-weight:600}
+aside{display:grid;gap:14px;font-size:15px}
+.box{background:var(--pale);border:1px solid var(--line);padding:14px;display:grid;gap:12px;align-content:start}
+.box canvas{background:var(--bg)}
+.box h2,.box h3{font-size:17px}
+.box div>h3{margin-bottom:8px}
+.note{color:var(--mute);margin:0}
+.note em{color:var(--ink);font-style:normal;font-weight:500}
+label{display:block;font-weight:500}
+label output{float:right;font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
+label>select,label>input:not([type=checkbox]){display:block;width:100%;margin-top:4px}
+label.ck{display:flex;align-items:center;gap:10px;font-weight:400;min-height:36px;cursor:pointer}
+label.ck input{width:20px;height:20px;accent-color:var(--strip);flex:none}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+select,input[type=number],input[type=text]{min-height:44px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);border-radius:0}
+input[type=range]{width:100%;accent-color:var(--strip);min-height:32px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row button,.btn{font-weight:600;font-size:15px;min-height:44px;min-width:44px;padding:4px 12px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.row button:hover,.btn:hover{border-color:var(--strip)}
+.row .btn.main{background:var(--strip);border-color:var(--strip);color:#fff}
+button[aria-pressed=true]{border-color:var(--strip)!important;box-shadow:inset 0 0 0 1px var(--strip);font-weight:600}
+:focus-visible{outline:3px solid var(--strip);outline-offset:2px}
+.strip :focus-visible{outline-color:#fff}
+.kpi{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;font-size:28px;line-height:1.1}
+.sw{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-weight:600;color:var(--mute)}
+.next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;max-width:calc(1300px + 8vw);margin:0 auto;padding-block:22px 32px;font-size:15px}
+.next a{color:var(--title);font-weight:600;padding-block:8px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+#l-cls{display:flex;flex-wrap:wrap;gap:8px}
+#l-cls button{display:grid;justify-items:center;gap:4px;padding:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+#l-cls canvas{width:84px;height:84px;}
+</style>
+
+</head>
+<body>
+<header class="strip band">
+  <a class="home" href="index.html">Number field atlas: all pages</a>
+  <h1>Ideals are lattices, and only principal ones meet their norm circle</h1>
+  <p>Pick a field and an ideal class. Predict whether a blue ring will land on the dashed circle before you look.</p>
+</header>
+<main class="band"><div class="view">
+<div class="grid">
+<figure><canvas id="l-c" class="sq"></canvas><div class="out" id="l-out"></div></figure>
+<aside>
+<div class="box">
+<label>Imaginary quadratic field <select id="l-d"></select></label>
+</div>
+<div class="box">
+<h2>What it shows</h2>
+<p class="note">Grey dots are O<sub>K</sub> ⊂ C. Blue rings are the ideal 𝔞 = (a, (−b+√D)/2), and its shaded cell has area N(𝔞)·covol(O<sub>K</sub>). An element x ∈ 𝔞 generates 𝔞 exactly when N(x) = N(𝔞). So <em>𝔞 is principal if and only if a blue ring lies on the dashed circle |x|² = N(𝔞)</em>.</p>
+</div>
+<div class="box">
+<div><h3>Ideal classes</h3><p class="note">One reduced form (a, b, c) per class. Each thumbnail is the class's lattice shape Z + τZ. Pick one to draw its ideal.</p></div>
+<div id="l-cls"></div>
+</div>
+</aside>
+</div>
+</div></main>
+<nav class="next band" aria-label="Other pages"><a href="index.html">All pages</a><a href="cm-points.html">Next: CM points</a></nav>
+
+<script>
+const NT=(()=>{
+const mod=(a,m)=>((a%m)+m)%m;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const pm=(b,e,m)=>{let r=1;b=mod(b,m);while(e>0){if(e%2===1)r=r*b%m;b=b*b%m;e=Math.floor(e/2)}return r};
+const LIM=1000000,comp=new Uint8Array(LIM+1),PR=[];
+for(let i=2;i<=LIM;i++){if(!comp[i]){PR.push(i);for(let j=i*i;j<=LIM;j+=i)comp[j]=1}}
+const isP=n=>{if(n<2)return false;if(n<=LIM)return !comp[n];for(let q=2;q*q<=n;q++)if(n%q===0)return false;return true};
+function jac(a,n){a=mod(a,n);let t=1;while(a){while(a%2===0){a/=2;const r=n%8;if(r===3||r===5)t=-t}[a,n]=[n,a];if(a%4===3&&n%4===3)t=-t;a=a%n}return n===1?t:0}
+function kron(d,n){if(n===0)return Math.abs(d)===1?1:0;let t=1;while(n%2===0){n/=2;if(d%2===0)return 0;const r=mod(d,8);if(r===3||r===5)t=-t}return n===1?t:t*jac(d,n)}
+const sqf=n=>{n=Math.abs(n);if(n===0)return false;for(let q=2;q*q<=n;q++)if(n%(q*q)===0)return false;return true};
+const isFund=d=>{if(d===0||d===1)return false;const m=mod(d,4);if(m===1)return sqf(d);if(m===0){const r=mod(d/4,4);return (r===2||r===3)&&sqf(d/4)}return false};
+const fundList=(lo,hi)=>{const o=[];for(let d=lo;d<=hi;d++)if(isFund(d))o.push(d);return o};
+function forms(D){const o=[];for(let a=1;3*a*a<=-D;a++)for(let b=-a+1;b<=a;b++){const n=b*b-D;if(n%(4*a))continue;const c=n/(4*a);if(c<a||(b<0&&a===c)||gcd(gcd(a,b),c)!==1)continue;o.push([a,b,c])}return o}
+function hForA(h,X,a){for(let b=-a+1;b<=a;b++)for(let c=a;;c++){const D=4*a*c-b*b;if(D>X)break;if(b<0&&a===c)continue;if(gcd(gcd(a,b),c)!==1)continue;h[D]++}}
+function unitOf(d){const one=d%4===1;let s=Math.floor(Math.sqrt(d));while(s*s>d)s--;while((s+1)*(s+1)<=d)s++;
+ let P=one?1:0,Q=one?2:1;const B=BigInt(d);let p0=0n,p1=1n,q0=1n,q1=0n;const cf=[];
+ for(let k=0;k<20000;k++){const a=Math.floor((P+s)/Q);cf.push(a);const A=BigInt(a);const p=A*p1+p0,q=A*q1+q0;p0=p1;p1=p;q0=q1;q1=q;
+  let N=0;if(one){const n4=4n*p*p-4n*p*q-q*q*(B-1n);N=n4===4n?1:n4===-4n?-1:0}else{const n=p*p-B*q*q;N=n===1n?1:n===-1n?-1:0}
+  if(N){const x=one?p-q:p,y=q,r=Math.sqrt(d),w1=one?(1+r)/2:r,w2=one?(1-r)/2:-r,e1=Number(x)+Number(y)*w1;return {d,one,x,y,N,cf,w1,w2,e1,e2:N/e1}}
+  P=a*Q-P;Q=(d-P*P)/Q}
+ return null}
+function L1(d){const n=Math.abs(d);let s=0;if(d<0){for(let a=1;a<n;a++)s+=kron(d,a)*a;return -Math.PI*s/Math.pow(n,1.5)}for(let a=1;a<n;a++)s+=kron(d,a)*Math.log(Math.sin(Math.PI*a/n));return -s/Math.sqrt(n)}
+function twoSq(p){let c=2;while(pm(c,(p-1)/2,p)!==p-1)c++;const x=pm(c,(p-1)/4,p);let a=p,b=x;const r=Math.sqrt(p);while(b>r){[a,b]=[b,a%b]}return [b,Math.round(Math.sqrt(p-b*b))]}
+function etaCoeffs(N){const c=new Float64Array(N+1);c[0]=1;for(const m of[6,18])for(let n=m;n<=N;n+=m)for(let k=N;k>=n;k--)c[k]-=c[k-n];const a=new Float64Array(N+2);for(let k=0;k<=N;k++)a[k+1]=c[k];return a}
+const cubType=p=>p===2||p===3?'ram':p%3===2?'12':pm(2,(p-1)/3,p)===1?'111':'3';
+function rep27(p){for(let y=1;27*y*y<p;y++){const r=p-27*y*y,x=Math.round(Math.sqrt(r));if(x*x===r)return [x,y]}return null}
+function lowerHull(pts){const h=[];for(const q of pts){while(h.length>=2){const a=h[h.length-2],b=h[h.length-1];if((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0])<=0)h.pop();else break}h.push(q)}return h}
+function vp(n,p){n=BigInt(n);const P=BigInt(p);if(n===0n)return Infinity;if(n<0n)n=-n;let v=0;while(n%P===0n){n/=P;v++}return v}
+return {mod,gcd,pm,PR,isP,kron,sqf,isFund,fundList,forms,hForA,unitOf,L1,twoSq,etaCoeffs,cubType,rep27,lowerHull,vp}})();
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const {mod,gcd,pm,PR,isP,kron,sqf,isFund,fundList,forms,hForA,unitOf,L1,twoSq,etaCoeffs,cubType,rep27,lowerHull,vp}=NT;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const probe=document.createElement('span');probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none';document.body.append(probe);
+const P={};
+function pal(){for(const k of['ink','mute','line','bg','blue','red','gold','mag','pale']){probe.style.color=`var(--${k})`;P[k]=getComputedStyle(probe).color}}
+function setup(c){const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight,W=Math.round(w*r),H=Math.round(h*r);if(c.width!==W||c.height!==H){c.width=W;c.height=H}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.lineJoin='round';x.lineCap='round';return [x,w,h]}
+const at=(c,e)=>{const b=c.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+const dot=(x,u,v,r,f)=>{x.beginPath();x.arc(u,v,r,0,7);x.fillStyle=f;x.fill()};
+const ring=(x,u,v,r,s,lw=1.5)=>{x.beginPath();x.arc(u,v,r,0,7);x.strokeStyle=s;x.lineWidth=lw;x.stroke()};
+const txt=(x,s,u,v,c,al='left',f='13px Inter, system-ui, sans-serif')=>{x.font=f;x.fillStyle=c;x.textAlign=al;x.textBaseline='alphabetic';x.fillText(s,u,v)};
+const line=(x,pts,c,lw=1,dash)=>{x.beginPath();pts.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.strokeStyle=c;x.lineWidth=lw;x.setLineDash(dash||[]);x.stroke();x.setLineDash([])};
+const neg=n=>String(n).replace(/-/g,'−');
+const sub=n=>String(n).replace(/[0-9-]/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]??'₋');
+const sup=n=>String(n).replace(/[0-9-]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]??'⁻');
+const fieldName=d=>`Q(√${neg(d%4?d:d/4)})`;
+const near=(arr,u,v,r=14)=>{let b=null,bd=r*r;for(const q of arr){const dd=(q.X-u)**2+(q.Y-v)**2;if(dd<bd){bd=dd;b=q}}return b};
+const tcol=t=>t>0||t==='split'?P.blue:t<0||t==='inert'?P.red:P.gold;
+const V={};const cur='lattices';
+
+/* ---------- 1. ideals as lattices ---------- */
+const L={D:-20,k:1};
+function mini(cv,[a,b,c],q){const [x,w,h]=setup(cv),t=[-b/(2*a),q/(2*a)],s=w/3.4,cx=w/2-s/2,cy=h/2+t[1]*s/2;
+ for(let n=-6;n<=6;n++)for(let m=-8;m<=8;m++){const u=cx+(m+n*t[0])*s,v=cy-n*t[1]*s;if(u>-3&&u<w+3&&v>-3&&v<h+3)dot(x,u,v,2.1,P.ink)}
+ x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+s,cy);x.lineTo(cx+(1+t[0])*s,cy-t[1]*s);x.lineTo(cx+t[0]*s,cy-t[1]*s);x.closePath();x.globalAlpha=.18;x.fillStyle=P.blue;x.fill();x.globalAlpha=1;x.strokeStyle=P.blue;x.lineWidth=1.5;x.stroke()}
+V.lattices={init(){
+ const s=$('#l-d');s.innerHTML=[-3,-4,-7,-8,-15,-20,-23,-24,-31,-39,-47,-56,-71,-84,-104,-163].map(d=>`<option value="${d}">${fieldName(d)}, D = ${neg(d)}, h = ${forms(d).length}</option>`).join('');s.value=L.D;
+ s.onchange=()=>{L.D=+s.value;L.k=0;this.chips();this.draw()};
+ $('#l-cls').onclick=e=>{const b=e.target.closest('button');if(b){L.k=+b.dataset.i;this.draw()}};
+ this.chips()},
+chips(){$('#l-cls').innerHTML=forms(L.D).map(([a,b,c],i)=>`<button data-i="${i}"><canvas></canvas><span>(${a}, ${neg(b)}, ${c})</span></button>`).join('')},
+draw(){const D=L.D,F=forms(D),[a,b,c]=F[L.k],q=Math.sqrt(-D);
+ $$('#l-cls button').forEach((el,i)=>{el.setAttribute('aria-pressed',i===L.k);mini(el.querySelector('canvas'),F[i],q)});
+ const cv=$('#l-c'),[x,w,h]=setup(cv),om=[D%4?0.5:0,q/2],be=[-b/2,q/2];
+ const R=Math.max(3.2,Math.sqrt(a)*1.9,q/2*1.3),s=Math.min(w,h)/(2*R),cx=w/2,cy=h/2,hw=w/2/s,hh=h/2/s,X=u=>cx+u*s,Y=v=>cy-v*s;
+ line(x,[[0,cy],[w,cy]],P.line);line(x,[[cx,0],[cx,h]],P.line);
+ x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(a),Y(0));x.lineTo(X(a+be[0]),Y(be[1]));x.lineTo(X(be[0]),Y(be[1]));x.closePath();x.globalAlpha=.16;x.fillStyle=P.blue;x.fill();x.globalAlpha=1;x.strokeStyle=P.blue;x.lineWidth=1.2;x.stroke();
+ x.setLineDash([6,5]);ring(x,cx,cy,Math.sqrt(a)*s,P.mag,1.8);x.setLineDash([]);
+ const nM=Math.ceil(hh/om[1])+1;
+ for(let n=-nM;n<=nM;n++){const m0=Math.floor(-hw-n*om[0])-1,m1=Math.ceil(hw-n*om[0])+1;for(let m=m0;m<=m1;m++)dot(x,X(m+n*om[0]),Y(n*om[1]),2.6,P.mute)}
+ const nI=Math.ceil(hh/be[1])+1;
+ for(let n=-nI;n<=nI;n++){const m0=Math.floor((-hw-n*be[0])/a)-1,m1=Math.ceil((hw-n*be[0])/a)+1;for(let m=m0;m<=m1;m++)ring(x,X(m*a+n*be[0]),Y(n*be[1]),6,P.blue,2.2)}
+ const ra=Math.sqrt(a)*s;txt(x,`|x|² = N(𝔞) = ${a}`,cx+ra*.72+8,cy-ra*.72-8,P.mag,'left','600 14px Inter, sans-serif');
+ const r=-b/2,gen=D%4===0?(r?neg(r)+' + ':'')+'√'+neg(D/4):`(${neg(-b)} + √${neg(D)})/2`;
+ $('#l-out').innerHTML=`h(${neg(D)}) = <b>${F.length}</b>. Class of (${a}, ${neg(b)}, ${c}): 𝔞 = (${a}, ${gen}), N(𝔞) = ${a}. `+(a===1?'This is O<sub>K</sub> itself. The units lie on the circle N = 1.':`Every non-zero x ∈ 𝔞 has N(x) = ${a}·(${a}m² ${b>0?'−':'+'} ${Math.abs(b)}mn + ${c}n²) ≥ ${a*a} > ${a}, so the dashed circle holds no point of 𝔞, and <b>𝔞 is not principal</b>.`)}};
+
+
+/* ---------- start ---------- */
+const FMT={'u-z':v=>'±'+v,'r-z':v=>'±'+v,'cl-x':v=>Math.round(10**v).toLocaleString()};
+const rng=$$('label>input[type=range]').filter(e=>!e.parentNode.querySelector('span')).map(e=>{const o=document.createElement('output');e.before(o);return[e,o]});
+const vals=()=>{for(const[e,o]of rng)o.textContent=(FMT[e.id]||String)(+e.value)};
+document.addEventListener('input',vals);document.addEventListener('change',vals);document.addEventListener('click',vals);
+const v=V[cur],redraw=()=>{pal();v.draw()};
+pal();v.init();v.draw();vals();
+let lastW=$('main').clientWidth;
+const ro=new ResizeObserver(()=>{const w=$('main').clientWidth;if(w!==lastW){lastW=w;redraw()}});ro.observe($('main'));
+const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);document.fonts?.ready.then(redraw);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Spec picture</title>
+<meta name="claude:search" content="An interactive algebraic number theory page. Mumford’s drawing of Spec O over Spec ℤ: two points over a split prime, one over an inert one, a pinch where it ramifies. Topics: Fibres, inertia, Frobenius. A large live figure with controls and an explanation beside it, in blue and white; one page of the Number field atlas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ecf8);--mute:light-dark(#4a5170,#a3acd0);--strip:light-dark(#1240e0,#1838c8);--pale:light-dark(#eef2ff,#121a35);--line:light-dark(#c9d3f5,#2b3766);--title:light-dark(#1240e0,#8fb0ff);--blue:light-dark(#0a5cff,#6b97ff);--red:light-dark(#d9380f,#ff8a5c);--gold:light-dark(#a87200,#f2c14e);--mag:light-dark(#c2187a,#ff6fb5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.strip{background:var(--strip);color:#fff}
+.strip p{margin:8px 0 0;max-width:72ch;color:#dfe6ff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.strip{padding-block:14px 16px}
+.strip h1{font-size:clamp(26px,3.6vw,38px);text-wrap:balance;max-width:34ch}
+.home{color:#dfe6ff;font-size:14px;text-decoration:none;display:inline-block;padding-block:4px;margin-bottom:4px}
+.home:hover,.home:focus-visible{text-decoration:underline;outline:none}
+main{padding-block:20px 8px}
+.view{max-width:1300px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,350px);gap:20px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+figure{margin:0}
+figure h3{font-size:17px}
+canvas{display:block;width:100%;height:min(68vh,560px);background:var(--pale);border:1px solid var(--line)}
+canvas.sq{height:auto;aspect-ratio:1/1;max-height:640px}
+canvas.mid{height:min(42vh,300px)}
+canvas.drag{touch-action:none;cursor:grab}
+.out{margin-top:10px;font-size:15px;min-height:3.2em}
+.box .out{margin:0;min-height:0;overflow-wrap:anywhere}
+.out b,.note b{font-weight:600}
+aside{display:grid;gap:14px;font-size:15px}
+.box{background:var(--pale);border:1px solid var(--line);padding:14px;display:grid;gap:12px;align-content:start}
+.box canvas{background:var(--bg)}
+.box h2,.box h3{font-size:17px}
+.box div>h3{margin-bottom:8px}
+.note{color:var(--mute);margin:0}
+.note em{color:var(--ink);font-style:normal;font-weight:500}
+label{display:block;font-weight:500}
+label output{float:right;font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
+label>select,label>input:not([type=checkbox]){display:block;width:100%;margin-top:4px}
+label.ck{display:flex;align-items:center;gap:10px;font-weight:400;min-height:36px;cursor:pointer}
+label.ck input{width:20px;height:20px;accent-color:var(--strip);flex:none}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+select,input[type=number],input[type=text]{min-height:44px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);border-radius:0}
+input[type=range]{width:100%;accent-color:var(--strip);min-height:32px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row button,.btn{font-weight:600;font-size:15px;min-height:44px;min-width:44px;padding:4px 12px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.row button:hover,.btn:hover{border-color:var(--strip)}
+.row .btn.main{background:var(--strip);border-color:var(--strip);color:#fff}
+button[aria-pressed=true]{border-color:var(--strip)!important;box-shadow:inset 0 0 0 1px var(--strip);font-weight:600}
+:focus-visible{outline:3px solid var(--strip);outline-offset:2px}
+.strip :focus-visible{outline-color:#fff}
+.kpi{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;font-size:28px;line-height:1.1}
+.sw{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-weight:600;color:var(--mute)}
+.next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;max-width:calc(1300px + 8vw);margin:0 auto;padding-block:22px 32px;font-size:15px}
+.next a{color:var(--title);font-weight:600;padding-block:8px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+
+</head>
+<body>
+<header class="strip band">
+  <a class="home" href="index.html">Number field atlas: all pages</a>
+  <h1>Spec O<sub>K</sub> is a double cover of Spec Z, branched at the ramified primes</h1>
+  <p>Choose a field and hover a prime to see the prime ideals above it.</p>
+</header>
+<main class="band"><div class="view">
+<div class="grid">
+<figure><canvas id="sp-c"></canvas><div class="out" id="sp-out">Hover a prime to see its fibre.</div></figure>
+<aside>
+<div class="box">
+<label>Quadratic field <select id="sp-d"></select></label>
+<label>Primes up to <input id="sp-p" type="range" min="20" max="110" value="50"></label>
+</div>
+<div class="box">
+<h2>What it shows</h2>
+<p class="note">This is Mumford's picture. Each prime of Z has a fibre over it: two points when p splits, one point with residue field F<sub>p²</sub> when p is inert (ringed), and the two sheets pinch together where p ramifies. The Frobenius element in Gal(K/Q) = {1, σ} labels the fibre. <em>Splitting, inertness and ramification are the three local pictures of one global object.</em></p>
+</div>
+</aside>
+</div>
+</div></main>
+<nav class="next band" aria-label="Other pages"><a href="gaussian-primes.html">Previous: Gaussian and Eisenstein primes</a><a href="cubic-frobenius.html">Next: x³ − 2 and Frobenius</a></nav>
+
+<script>
+const NT=(()=>{
+const mod=(a,m)=>((a%m)+m)%m;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const pm=(b,e,m)=>{let r=1;b=mod(b,m);while(e>0){if(e%2===1)r=r*b%m;b=b*b%m;e=Math.floor(e/2)}return r};
+const LIM=1000000,comp=new Uint8Array(LIM+1),PR=[];
+for(let i=2;i<=LIM;i++){if(!comp[i]){PR.push(i);for(let j=i*i;j<=LIM;j+=i)comp[j]=1}}
+const isP=n=>{if(n<2)return false;if(n<=LIM)return !comp[n];for(let q=2;q*q<=n;q++)if(n%q===0)return false;return true};
+function jac(a,n){a=mod(a,n);let t=1;while(a){while(a%2===0){a/=2;const r=n%8;if(r===3||r===5)t=-t}[a,n]=[n,a];if(a%4===3&&n%4===3)t=-t;a=a%n}return n===1?t:0}
+function kron(d,n){if(n===0)return Math.abs(d)===1?1:0;let t=1;while(n%2===0){n/=2;if(d%2===0)return 0;const r=mod(d,8);if(r===3||r===5)t=-t}return n===1?t:t*jac(d,n)}
+const sqf=n=>{n=Math.abs(n);if(n===0)return false;for(let q=2;q*q<=n;q++)if(n%(q*q)===0)return false;return true};
+const isFund=d=>{if(d===0||d===1)return false;const m=mod(d,4);if(m===1)return sqf(d);if(m===0){const r=mod(d/4,4);return (r===2||r===3)&&sqf(d/4)}return false};
+const fundList=(lo,hi)=>{const o=[];for(let d=lo;d<=hi;d++)if(isFund(d))o.push(d);return o};
+function forms(D){const o=[];for(let a=1;3*a*a<=-D;a++)for(let b=-a+1;b<=a;b++){const n=b*b-D;if(n%(4*a))continue;const c=n/(4*a);if(c<a||(b<0&&a===c)||gcd(gcd(a,b),c)!==1)continue;o.push([a,b,c])}return o}
+function hForA(h,X,a){for(let b=-a+1;b<=a;b++)for(let c=a;;c++){const D=4*a*c-b*b;if(D>X)break;if(b<0&&a===c)continue;if(gcd(gcd(a,b),c)!==1)continue;h[D]++}}
+function unitOf(d){const one=d%4===1;let s=Math.floor(Math.sqrt(d));while(s*s>d)s--;while((s+1)*(s+1)<=d)s++;
+ let P=one?1:0,Q=one?2:1;const B=BigInt(d);let p0=0n,p1=1n,q0=1n,q1=0n;const cf=[];
+ for(let k=0;k<20000;k++){const a=Math.floor((P+s)/Q);cf.push(a);const A=BigInt(a);const p=A*p1+p0,q=A*q1+q0;p0=p1;p1=p;q0=q1;q1=q;
+  let N=0;if(one){const n4=4n*p*p-4n*p*q-q*q*(B-1n);N=n4===4n?1:n4===-4n?-1:0}else{const n=p*p-B*q*q;N=n===1n?1:n===-1n?-1:0}
+  if(N){const x=one?p-q:p,y=q,r=Math.sqrt(d),w1=one?(1+r)/2:r,w2=one?(1-r)/2:-r,e1=Number(x)+Number(y)*w1;return {d,one,x,y,N,cf,w1,w2,e1,e2:N/e1}}
+  P=a*Q-P;Q=(d-P*P)/Q}
+ return null}
+function L1(d){const n=Math.abs(d);let s=0;if(d<0){for(let a=1;a<n;a++)s+=kron(d,a)*a;return -Math.PI*s/Math.pow(n,1.5)}for(let a=1;a<n;a++)s+=kron(d,a)*Math.log(Math.sin(Math.PI*a/n));return -s/Math.sqrt(n)}
+function twoSq(p){let c=2;while(pm(c,(p-1)/2,p)!==p-1)c++;const x=pm(c,(p-1)/4,p);let a=p,b=x;const r=Math.sqrt(p);while(b>r){[a,b]=[b,a%b]}return [b,Math.round(Math.sqrt(p-b*b))]}
+function etaCoeffs(N){const c=new Float64Array(N+1);c[0]=1;for(const m of[6,18])for(let n=m;n<=N;n+=m)for(let k=N;k>=n;k--)c[k]-=c[k-n];const a=new Float64Array(N+2);for(let k=0;k<=N;k++)a[k+1]=c[k];return a}
+const cubType=p=>p===2||p===3?'ram':p%3===2?'12':pm(2,(p-1)/3,p)===1?'111':'3';
+function rep27(p){for(let y=1;27*y*y<p;y++){const r=p-27*y*y,x=Math.round(Math.sqrt(r));if(x*x===r)return [x,y]}return null}
+function lowerHull(pts){const h=[];for(const q of pts){while(h.length>=2){const a=h[h.length-2],b=h[h.length-1];if((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0])<=0)h.pop();else break}h.push(q)}return h}
+function vp(n,p){n=BigInt(n);const P=BigInt(p);if(n===0n)return Infinity;if(n<0n)n=-n;let v=0;while(n%P===0n){n/=P;v++}return v}
+return {mod,gcd,pm,PR,isP,kron,sqf,isFund,fundList,forms,hForA,unitOf,L1,twoSq,etaCoeffs,cubType,rep27,lowerHull,vp}})();
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const {mod,gcd,pm,PR,isP,kron,sqf,isFund,fundList,forms,hForA,unitOf,L1,twoSq,etaCoeffs,cubType,rep27,lowerHull,vp}=NT;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const probe=document.createElement('span');probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none';document.body.append(probe);
+const P={};
+function pal(){for(const k of['ink','mute','line','bg','blue','red','gold','mag','pale']){probe.style.color=`var(--${k})`;P[k]=getComputedStyle(probe).color}}
+function setup(c){const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight,W=Math.round(w*r),H=Math.round(h*r);if(c.width!==W||c.height!==H){c.width=W;c.height=H}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.lineJoin='round';x.lineCap='round';return [x,w,h]}
+const at=(c,e)=>{const b=c.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+const dot=(x,u,v,r,f)=>{x.beginPath();x.arc(u,v,r,0,7);x.fillStyle=f;x.fill()};
+const ring=(x,u,v,r,s,lw=1.5)=>{x.beginPath();x.arc(u,v,r,0,7);x.strokeStyle=s;x.lineWidth=lw;x.stroke()};
+const txt=(x,s,u,v,c,al='left',f='13px Inter, system-ui, sans-serif')=>{x.font=f;x.fillStyle=c;x.textAlign=al;x.textBaseline='alphabetic';x.fillText(s,u,v)};
+const line=(x,pts,c,lw=1,dash)=>{x.beginPath();pts.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.strokeStyle=c;x.lineWidth=lw;x.setLineDash(dash||[]);x.stroke();x.setLineDash([])};
+const neg=n=>String(n).replace(/-/g,'−');
+const sub=n=>String(n).replace(/[0-9-]/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]??'₋');
+const sup=n=>String(n).replace(/[0-9-]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]??'⁻');
+const fieldName=d=>`Q(√${neg(d%4?d:d/4)})`;
+const near=(arr,u,v,r=14)=>{let b=null,bd=r*r;for(const q of arr){const dd=(q.X-u)**2+(q.Y-v)**2;if(dd<bd){bd=dd;b=q}}return b};
+const tcol=t=>t>0||t==='split'?P.blue:t<0||t==='inert'?P.red:P.gold;
+const V={};const cur='spec';
+
+/* ---------- 5. spec picture ---------- */
+const SP={d:-4,P:50,xs:[]};
+V.spec={init(){const s=$('#sp-d');s.innerHTML=[-4,-3,-20,-23,-84,5,8,13,21,60].map(d=>`<option value="${d}">${fieldName(d)}, d = ${neg(d)}</option>`).join('');s.value=SP.d;
+ s.onchange=()=>{SP.d=+s.value;this.draw()};$('#sp-p').oninput=e=>{SP.P=+e.target.value;this.draw()};
+ const cv=$('#sp-c'),pick=e=>{const [u]=at(cv,e);let b=null,bd=1e9;for(const q of SP.xs){const dd=Math.abs(q.X-u);if(dd<bd){bd=dd;b=q}}if(b)this.info(b.p)};cv.onpointermove=pick;cv.onclick=pick;this.info(5)},
+info(p){const d=SP.d,m=d%4?d:d/4,t=kron(d,p),sm='√'+neg(m);let s;
+ if(t>0){let g;if(p===2)g=`(2, (1 + √${neg(d)})/2) and (2, (1 − √${neg(d)})/2)`;else{let r=0;while((r*r-m)%p!==0||r===0&&mod(m,p)!==0)r++;g=`𝔭 = (${p}, ${sm} − ${r}) and 𝔭̄ = (${p}, ${sm} + ${r})`}s=`${p}O<sub>K</sub> = 𝔭𝔭̄ <b>splits</b>: ${g}. Two points, each with residue field F<sub>${p}</sub>. Frobenius = 1.`}
+ else if(t<0)s=`${p} is <b>inert</b>: ${p}O<sub>K</sub> stays prime. One point with residue field F<sub>${p}²</sub>. Frobenius = σ: ${sm} ↦ −${sm}.`;
+ else s=`${p} <b>ramifies</b>: ${p}O<sub>K</sub> = 𝔭² with 𝔭 = (${p}, ${p===2?(mod(m,4)===3?'1 + '+sm:sm):sm}). The two sheets meet. Inertia group = all of Gal(K/Q).`;
+ $('#sp-out').innerHTML=`(${neg(d)} | ${p}) = ${t>0?'+1':neg(t)}. `+s},
+draw(){const d=SP.d,ps=PR.filter(p=>p<=SP.P),cv=$('#sp-c'),[x,w,h]=setup(cv),x0=96,sp=(w-x0-16)/ps.length,XP=i=>x0+(i+.5)*sp,yB=h*.8,yT=h*.4,g=Math.min(h*.13,56);
+ const ram=ps.map((p,i)=>kron(d,p)===0?XP(i):null).filter(v=>v!==null),del=u=>{if(!ram.length)return g;let m2=1e9;for(const r of ram)m2=Math.min(m2,Math.abs(u-r));return g*(1-Math.exp(-((m2/Math.max(sp*1.4,26))**2)))};
+ for(const sg of[1,-1]){const pp=[];for(let u=x0-36;u<=w-8;u+=2)pp.push([u,yT+sg*del(u)]);line(x,pp,P.ink,1.6)}
+ line(x,[[x0-36,yB],[w-8,yB]],P.ink,1.6);
+ txt(x,'Spec O_K',12,yT+5,P.ink,'left','600 14px Inter,sans-serif');txt(x,'Spec Z',12,yB+5,P.ink,'left','600 14px Inter,sans-serif');
+ const xg=x0-22;x.globalAlpha=.3;dot(x,xg,yB,7,P.mute);dot(x,xg,yT,7,P.mute);x.globalAlpha=1;txt(x,'(0)',xg,yB+24,P.mute,'center');
+ const seen={},xs=[];
+ ps.forEach((p,i)=>{const t=kron(d,p),u=XP(i),dl=del(u),key=t>0?'split':t<0?'inert':'ramified';
+  line(x,[[u,yT+g+8],[u,yB-6]],P.line,1,[3,4]);dot(x,u,yB,3.6,P.ink);
+  if(sp>=17||i%2===0)txt(x,String(p),u,yB+22,P.mute,'center');
+  if(t>0){dot(x,u,yT-dl,5.5,P.blue);dot(x,u,yT+dl,5.5,P.blue)}else if(t<0){dot(x,u,yT,5.5,P.red);ring(x,u,yT,10,P.red,1.6)}else{dot(x,u,yT,6.5,P.gold);ring(x,u,yT,11,P.gold,1.2)}
+  if(!seen[key]){seen[key]=1+Object.keys(seen).length;txt(x,key,u,yT-g-16-(seen[key]-1)*18,tcol(t),'center','600 13px Inter,sans-serif');line(x,[[u,yT-g-10-(seen[key]-1)*18],[u,yT-dl-8]],tcol(t),1)}
+  xs.push({p,X:u})});
+ SP.xs=xs}};
+
+
+/* ---------- start ---------- */
+const FMT={'u-z':v=>'±'+v,'r-z':v=>'±'+v,'cl-x':v=>Math.round(10**v).toLocaleString()};
+const rng=$$('label>input[type=range]').filter(e=>!e.parentNode.querySelector('span')).map(e=>{const o=document.createElement('output');e.before(o);return[e,o]});
+const vals=()=>{for(const[e,o]of rng)o.textContent=(FMT[e.id]||String)(+e.value)};
+document.addEventListener('input',vals);document.addEventListener('change',vals);document.addEventListener('click',vals);
+const v=V[cur],redraw=()=>{pal();v.draw()};
+pal();v.init();v.draw();vals();
+let lastW=$('main').clientWidth;
+const ro=new ResizeObserver(()=>{const w=$('main').clientWidth;if(w!==lastW){lastW=w;redraw()}});ro.observe($('main'));
+const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);document.fonts?.ready.then(redraw);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

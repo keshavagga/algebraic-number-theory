@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>x³ − 2 and Frobenius</title>
+<meta name="claude:search" content="An interactive algebraic number theory page. Factor x³ − 2 mod p, watch the shares settle to 1/6, 1/2 and 1/3, and match each trace with a modular form. Topics: Chebotarev, S₃, weight-one forms. A large live figure with controls and an explanation beside it, in blue and white; one page of the Number field atlas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ecf8);--mute:light-dark(#4a5170,#a3acd0);--strip:light-dark(#1240e0,#1838c8);--pale:light-dark(#eef2ff,#121a35);--line:light-dark(#c9d3f5,#2b3766);--title:light-dark(#1240e0,#8fb0ff);--blue:light-dark(#0a5cff,#6b97ff);--red:light-dark(#d9380f,#ff8a5c);--gold:light-dark(#a87200,#f2c14e);--mag:light-dark(#c2187a,#ff6fb5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.strip{background:var(--strip);color:#fff}
+.strip p{margin:8px 0 0;max-width:72ch;color:#dfe6ff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.strip{padding-block:14px 16px}
+.strip h1{font-size:clamp(26px,3.6vw,38px);text-wrap:balance;max-width:34ch}
+.home{color:#dfe6ff;font-size:14px;text-decoration:none;display:inline-block;padding-block:4px;margin-bottom:4px}
+.home:hover,.home:focus-visible{text-decoration:underline;outline:none}
+main{padding-block:20px 8px}
+.view{max-width:1300px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,350px);gap:20px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+figure{margin:0}
+figure h3{font-size:17px}
+canvas{display:block;width:100%;height:min(68vh,560px);background:var(--pale);border:1px solid var(--line)}
+canvas.sq{height:auto;aspect-ratio:1/1;max-height:640px}
+canvas.mid{height:min(42vh,300px)}
+canvas.drag{touch-action:none;cursor:grab}
+.out{margin-top:10px;font-size:15px;min-height:3.2em}
+.box .out{margin:0;min-height:0;overflow-wrap:anywhere}
+.out b,.note b{font-weight:600}
+aside{display:grid;gap:14px;font-size:15px}
+.box{background:var(--pale);border:1px solid var(--line);padding:14px;display:grid;gap:12px;align-content:start}
+.box canvas{background:var(--bg)}
+.box h2,.box h3{font-size:17px}
+.box div>h3{margin-bottom:8px}
+.note{color:var(--mute);margin:0}
+.note em{color:var(--ink);font-style:normal;font-weight:500}
+label{display:block;font-weight:500}
+label output{float:right;font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
+label>select,label>input:not([type=checkbox]){display:block;width:100%;margin-top:4px}
+label.ck{display:flex;align-items:center;gap:10px;font-weight:400;min-height:36px;cursor:pointer}
+label.ck input{width:20px;height:20px;accent-color:var(--strip);flex:none}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+select,input[type=number],input[type=text]{min-height:44px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);border-radius:0}
+input[type=range]{width:100%;accent-color:var(--strip);min-height:32px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row button,.btn{font-weight:600;font-size:15px;min-height:44px;min-width:44px;padding:4px 12px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.row button:hover,.btn:hover{border-color:var(--strip)}
+.row .btn.main{background:var(--strip);border-color:var(--strip);color:#fff}
+button[aria-pressed=true]{border-color:var(--strip)!important;box-shadow:inset 0 0 0 1px var(--strip);font-weight:600}
+:focus-visible{outline:3px solid var(--strip);outline-offset:2px}
+.strip :focus-visible{outline-color:#fff}
+.kpi{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;font-size:28px;line-height:1.1}
+.sw{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-weight:600;color:var(--mute)}
+.next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;max-width:calc(1300px + 8vw);margin:0 auto;padding-block:22px 32px;font-size:15px}
+.next a{color:var(--title);font-weight:600;padding-block:8px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+#k-grp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#k-grp button{min-height:44px;border:1px solid var(--line);background:var(--bg);cursor:pointer;border-left-width:5px}
+.k2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:22px;margin-top:26px}
+@media(max-width:880px){.k2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="strip band">
+  <a class="home" href="index.html">Number field atlas: all pages</a>
+  <h1>x³ − 2 mod p is governed by a weight-one modular form</h1>
+  <p>Raise N and watch the shares settle. Then move the roots with σ and τ, and check the traces against the modular form.</p>
+</header>
+<main class="band"><div class="view">
+<div class="grid">
+<figure><canvas id="k-prop" class="mid"></canvas><div class="out" id="k-sum"></div></figure>
+<aside>
+<div class="box">
+<label>Primes up to N = <input id="k-n" type="range" min="200" max="20000" step="100" value="6000"></label>
+<label>Frobenius at p = <input id="k-p" type="number" min="2" value="31"></label>
+<div class="out" id="k-pout"></div>
+</div>
+<div class="box">
+<h2>What it shows</h2>
+<p class="note">The splitting field of x³ − 2 has group S₃. Its 2-dimensional representation ρ has trace 2, 0 or −1 on the three conjugacy classes. Chebotarev predicts the densities 1/6, 1/2 and 1/3. <em>Reciprocity says tr ρ(Frob<sub>p</sub>) is the p-th coefficient of η(6z)η(18z).</em> The table checks this coefficient by coefficient.</p>
+</div>
+</aside>
+</div>
+<div class="k2">
+<div><canvas id="k-roots" class="sq" style="max-height:380px"></canvas>
+<div class="row" style="margin-top:10px"><button class="btn main" id="k-s">Apply σ: α ↦ αω</button><button class="btn" id="k-t">Apply τ: complex conjugation</button><button class="btn" id="k-reset">Reset</button></div>
+<div class="out" id="k-rout"></div>
+<div id="k-grp"></div></div>
+<div class="scroll"><table class="stack" id="k-tab"></table></div>
+</div>
+</div></main>
+<nav class="next band" aria-label="Other pages"><a href="spec-picture.html">Previous: The Spec picture</a><a href="p-adic-tree.html">Next: ℤₚ and Hensel lifting</a></nav>
+
+<script>
+const NT=(()=>{
+const mod=(a,m)=>((a%m)+m)%m;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const pm=(b,e,m)=>{let r=1;b=mod(b,m);while(e>0){if(e%2===1)r=r*b%m;b=b*b%m;e=Math.floor(e/2)}return r};
+const LIM=1000000,comp=new Uint8Array(LIM+1),PR=[];
+for(let i=2;i<=LIM;i++){if(!comp[i]){PR.push(i);for(let j=i*i;j<=LIM;j+=i)comp[j]=1}}
+const isP=n=>{if(n<2)return false;if(n<=LIM)return !comp[n];for(let q=2;q*q<=n;q++)if(n%q===0)return false;return true};
+function jac(a,n){a=mod(a,n);let t=1;while(a){while(a%2===0){a/=2;const r=n%8;if(r===3||r===5)t=-t}[a,n]=[n,a];if(a%4===3&&n%4===3)t=-t;a=a%n}return n===1?t:0}
+function kron(d,n){if(n===0)return Math.abs(d)===1?1:0;let t=1;while(n%2===0){n/=2;if(d%2===0)return 0;const r=mod(d,8);if(r===3||r===5)t=-t}return n===1?t:t*jac(d,n)}
+const sqf=n=>{n=Math.abs(n);if(n===0)return false;for(let q=2;q*q<=n;q++)if(n%(q*q)===0)return false;return true};
+const isFund=d=>{if(d===0||d===1)return false;const m=mod(d,4);if(m===1)return sqf(d);if(m===0){const r=mod(d/4,4);return (r===2||r===3)&&sqf(d/4)}return false};
+const fundList=(lo,hi)=>{const o=[];for(let d=lo;d<=hi;d++)if(isFund(d))o.push(d);return o};
+function forms(D){const o=[];for(let a=1;3*a*a<=-D;a++)for(let b=-a+1;b<=a;b++){const n=b*b-D;if(n%(4*a))continue;const c=n/(4*a);if(c<a||(b<0&&a===c)||gcd(gcd(a,b),c)!==1)continue;o.push([a,b,c])}return o}
+function hForA(h,X,a){for(let b=-a+1;b<=a;b++)for(let c=a;;c++){const D=4*a*c-b*b;if(D>X)break;if(b<0&&a===c)continue;if(gcd(gcd(a,b),c)!==1)continue;h[D]++}}
+function unitOf(d){const one=d%4===1;let s=Math.floor(Math.sqrt(d));while(s*s>d)s--;while((s+1)*(s+1)<=d)s++;
+ let P=one?1:0,Q=one?2:1;const B=BigInt(d);let p0=0n,p1=1n,q0=1n,q1=0n;const cf=[];
+ for(let k=0;k<20000;k++){const a=Math.floor((P+s)/Q);cf.push(a);const A=BigInt(a);const p=A*p1+p0,q=A*q1+q0;p0=p1;p1=p;q0=q1;q1=q;
+  let N=0;if(one){const n4=4n*p*p-4n*p*q-q*q*(B-1n);N=n4===4n?1:n4===-4n?-1:0}else{const n=p*p-B*q*q;N=n===1n?1:n===-1n?-1:0}
+  if(N){const x=one?p-q:p,y=q,r=Math.sqrt(d),w1=one?(1+r)/2:r,w2=one?(1-r)/2:-r,e1=Number(x)+Number(y)*w1;return {d,one,x,y,N,cf,w1,w2,e1,e2:N/e1}}
+  P=a*Q-P;Q=(d-P*P)/Q}
+ return null}
+function L1(d){const n=Math.abs(d);let s=0;if(d<0){for(let a=1;a<n;a++)s+=kron(d,a)*a;return -Math.PI*s/Math.pow(n,1.5)}for(let a=1;a<n;a++)s+=kron(d,a)*Math.log(Math.sin(Math.PI*a/n));return -s/Math.sqrt(n)}
+function twoSq(p){let c=2;while(pm(c,(p-1)/2,p)!==p-1)c++;const x=pm(c,(p-1)/4,p);let a=p,b=x;const r=Math.sqrt(p);while(b>r){[a,b]=[b,a%b]}return [b,Math.round(Math.sqrt(p-b*b))]}
+function etaCoeffs(N){const c=new Float64Array(N+1);c[0]=1;for(const m of[6,18])for(let n=m;n<=N;n+=m)for(let k=N;k>=n;k--)c[k]-=c[k-n];const a=new Float64Array(N+2);for(let k=0;k<=N;k++)a[k+1]=c[k];return a}
+const cubType=p=>p===2||p===3?'ram':p%3===2?'12':pm(2,(p-1)/3,p)===1?'111':'3';
+function rep27(p){for(let y=1;27*y*y<p;y++){const r=p-27*y*y,x=Math.round(Math.sqrt(r));if(x*x===r)return [x,y]}return null}
+function lowerHull(pts){const h=[];for(const q of pts){while(h.length>=2){const a=h[h.length-2],b=h[h.length-1];if((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0])<=0)h.pop();else break}h.push(q)}return h}
+function vp(n,p){n=BigInt(n);const P=BigInt(p);if(n===0n)return Infinity;if(n<0n)n=-n;let v=0;while(n%P===0n){n/=P;v++}return v}
+return {mod,gcd,pm,PR,isP,kron,sqf,isFund,fundList,forms,hForA,unitOf,L1,twoSq,etaCoeffs,cubType,rep27,lowerHull,vp}})();
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const {mod,gcd,pm,PR,isP,kron,sqf,isFund,fundList,forms,hForA,unitOf,L1,twoSq,etaCoeffs,cubType,rep27,lowerHull,vp}=NT;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const probe=document.createElement('span');probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none';document.body.append(probe);
+const P={};
+function pal(){for(const k of['ink','mute','line','bg','blue','red','gold','mag','pale']){probe.style.color=`var(--${k})`;P[k]=getComputedStyle(probe).color}}
+function setup(c){const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight,W=Math.round(w*r),H=Math.round(h*r);if(c.width!==W||c.height!==H){c.width=W;c.height=H}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.lineJoin='round';x.lineCap='round';return [x,w,h]}
+const at=(c,e)=>{const b=c.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+const dot=(x,u,v,r,f)=>{x.beginPath();x.arc(u,v,r,0,7);x.fillStyle=f;x.fill()};
+const ring=(x,u,v,r,s,lw=1.5)=>{x.beginPath();x.arc(u,v,r,0,7);x.strokeStyle=s;x.lineWidth=lw;x.stroke()};
+const txt=(x,s,u,v,c,al='left',f='13px Inter, system-ui, sans-serif')=>{x.font=f;x.fillStyle=c;x.textAlign=al;x.textBaseline='alphabetic';x.fillText(s,u,v)};
+const line=(x,pts,c,lw=1,dash)=>{x.beginPath();pts.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.strokeStyle=c;x.lineWidth=lw;x.setLineDash(dash||[]);x.stroke();x.setLineDash([])};
+const neg=n=>String(n).replace(/-/g,'−');
+const sub=n=>String(n).replace(/[0-9-]/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]??'₋');
+const sup=n=>String(n).replace(/[0-9-]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]??'⁻');
+const fieldName=d=>`Q(√${neg(d%4?d:d/4)})`;
+const near=(arr,u,v,r=14)=>{let b=null,bd=r*r;for(const q of arr){const dd=(q.X-u)**2+(q.Y-v)**2;if(dd<bd){bd=dd;b=q}}return b};
+const tcol=t=>t>0||t==='split'?P.blue:t<0||t==='inert'?P.red:P.gold;
+const V={};const cur='cubic';
+
+/* ---------- 6. x^3 - 2 ---------- */
+const K={N:6000,p:31,g:[0,1,2],anim:null,eta:null};
+const PERMS=[[[0,1,2],'e','111'],[[1,2,0],'(1 2 3)','3'],[[2,0,1],'(1 3 2)','3'],[[0,2,1],'(2 3)','12'],[[2,1,0],'(1 3)','12'],[[1,0,2],'(1 2)','12']];
+const TYPE={'111':['splits completely','three roots (1 + 1 + 1)',2,'blue'],'12':['has exactly one root','one root (1 + 2)',0,'gold'],'3':['is irreducible','no root (3)',-1,'red']};
+V.cubic={init(){K.eta=etaCoeffs(20000);
+ $('#k-n').oninput=e=>{K.N=+e.target.value;this.draw()};
+ $('#k-p').onchange=e=>{K.p=Math.round(+e.target.value);this.pinfo();this.draw()};
+ $('#k-s').onclick=()=>this.apply('s');$('#k-t').onclick=()=>this.apply('t');$('#k-reset').onclick=()=>{K.g=[0,1,2];this.draw()};
+ $('#k-grp').onclick=e=>{const b=e.target.closest('button');if(b){K.g=PERMS[+b.dataset.i][0].slice();this.draw()}};
+ this.table();this.pinfo()},
+apply(type){if(K.anim)return;const from=K.g.slice(),to=from.map(j=>type==='s'?(j+1)%3:(3-j)%3);if(still){K.g=to;this.draw();return}const t0=performance.now();K.anim={type,from,t:0};
+ const f=t=>{K.anim.t=Math.min(1,(t-t0)/800);this.droots();if(K.anim.t<1)requestAnimationFrame(f);else{K.anim=null;K.g=to;this.draw()}};requestAnimationFrame(f)},
+pinfo(){const p=K.p;if(!isP(p)){$('#k-pout').textContent=`${p} is not prime.`;return}if(p===2||p===3){$('#k-pout').innerHTML=`${p} divides the discriminant −108: <b>ramified</b>, so Frobenius is only defined up to inertia.`;return}
+ const t=cubType(p),T=TYPE[t],r=rep27(p);$('#k-pout').innerHTML=`x³ − 2 mod ${p}: <b>${T[1]}</b>. Frob<sub>${p}</sub> is ${t==='111'?'the identity':t==='3'?'a 3-cycle':'a transposition'}, tr ρ = ${neg(T[2])}, and a<sub>${p}</sub>(η(6z)η(18z)) = ${neg(K.eta[p])}. `+(p%3===1?(r?`${p} = ${r[0]}² + 27·${r[1]}².`:`${p} is not of the form x² + 27y².`):'')},
+table(){const rows=PR.filter(p=>p>=5).slice(0,22).map(p=>{const t=cubType(p),T=TYPE[t],r=rep27(p);return `<tr><td>${p}</td><td>${T[1]}</td><td>${t==='111'?'e':t==='3'?'3-cycle':'transposition'}</td><td>${neg(T[2])}</td><td>${neg(K.eta[p])}</td><td>${r?`${r[0]}² + 27·${r[1]}²`:'—'}</td></tr>`}).join('');
+ $('#k-tab').innerHTML=`<thead><tr><th>p</th><th>x³ − 2 mod p</th><th>Frob<sub>p</sub></th><th>tr ρ</th><th>a<sub>p</sub> of η(6z)η(18z)</th><th>p = x² + 27y²</th></tr></thead><tbody>${rows}</tbody>`},
+droots(){const cv=$('#k-roots'),[x,w,h]=setup(cv),cx=w/2,cy=h/2,s=Math.min(w,h)*.3,r=Math.cbrt(2);
+ line(x,[[0,cy],[w,cy]],P.line);line(x,[[cx,0],[cx,h]],P.line);ring(x,cx,cy,r*s*.85,P.line,1);
+ const pos=j=>[cx+Math.cos(2*Math.PI*j/3)*s,cy-Math.sin(2*Math.PI*j/3)*s];
+ line(x,[pos(0),pos(1),pos(2),pos(0)],P.line,1.2);
+ const cols=[P.blue,P.mag,P.gold],names=['α','αω','αω²'],A=K.anim;
+ for(let k=0;k<3;k++){let u,v;if(A){const j=A.from[k],th=2*Math.PI*j/3;if(A.type==='s'){const t2=th+2*Math.PI/3*A.t;u=cx+Math.cos(t2)*s;v=cy-Math.sin(t2)*s}else{u=cx+Math.cos(th)*s;v=cy-Math.sin(th)*s*Math.cos(Math.PI*A.t)}}else[u,v]=pos(K.g[k]);
+  dot(x,u,v,9,cols[k]);txt(x,`${k+1}: ${names[k]}`,u+(u>=cx?14:-14),v-12,cols[k],u>=cx?'left':'right','600 15px Inter,sans-serif')}
+ txt(x,'roots of x³ − 2 in C',12,22,P.mute)},
+draw(){this.droots();const ix=PERMS.findIndex(q=>q[0].join()===K.g.join()),e=PERMS[ix];
+ $('#k-rout').innerHTML=`Current automorphism: <b>${e[1]}</b> on the labels 1, 2, 3, the Frobenius class of primes p where x³ − 2 mod p ${TYPE[e[2]][0]}.`;
+ const pt=isP(K.p)&&K.p>3?cubType(K.p):null;
+ $('#k-grp').innerHTML=PERMS.map((q,i)=>`<button data-i="${i}" aria-pressed="${i===ix}" style="border-left-color:var(--${TYPE[q[2]][3]})${pt===q[2]?';outline:2px dashed var(--'+TYPE[q[2]][3]+')':''}">${q[1]}</button>`).join('');
+ const cv=$('#k-prop'),[x,w,h]=setup(cv),N=K.N,ps=PR.filter(p=>p>=5&&p<=N),pl=44,pr=46,pt2=14,pb=26,X=p=>pl+(p/N)*(w-pl-pr),Y=v=>pt2+(1-v/.75)*(h-pt2-pb);
+ for(const v of[1/6,1/3,1/2])line(x,[[pl,Y(v)],[w-pr,Y(v)]],P.line,1,[4,4]);
+ txt(x,'0',pl,h-8,P.mute,'center');txt(x,String(N),w-pr,h-8,P.mute,'center');txt(x,'p',(pl+w-pr)/2,h-8,P.mute,'center');
+ const c={'111':0,'12':0,'3':0},ln={'111':[],'12':[],'3':[]};let n=0,mt=0,gs=0;
+ for(const p of ps){const t=cubType(p);c[t]++;n++;for(const k in c)ln[k].push([X(p),Y(c[k]/n)]);if(TYPE[t][2]===K.eta[p])mt++;if((t==='111')===(rep27(p)!==null))gs++}
+ for(const k of['111','12','3']){const col=P[TYPE[k][3]];line(x,ln[k],col,2);const fr={'111':'1/6','12':'1/2','3':'1/3'}[k];txt(x,fr,w-pr+6,Y({'111':1/6,'12':1/2,'3':1/3}[k])+5,col,'left','600 14px Inter,sans-serif')}
+ txt(x,'share of primes, by factorisation type',pl+6,pt2+14,P.mute);
+ $('#k-sum').innerHTML=`<span class="sw" style="background:var(--blue)"></span>three roots ${(c['111']/n*100).toFixed(1)}% · <span class="sw" style="background:var(--gold)"></span>one root ${(c['12']/n*100).toFixed(1)}% · <span class="sw" style="background:var(--red)"></span>no root ${(c['3']/n*100).toFixed(1)}%, over the ${n} primes 5 ≤ p ≤ ${N}. Trace of Frobenius equals a<sub>p</sub> of η(6z)η(18z) for <b>${mt} of ${n}</b>, and "splits completely ⇔ p = x² + 27y²" holds for <b>${gs} of ${n}</b>.`}};
+
+
+/* ---------- start ---------- */
+const FMT={'u-z':v=>'±'+v,'r-z':v=>'±'+v,'cl-x':v=>Math.round(10**v).toLocaleString()};
+const rng=$$('label>input[type=range]').filter(e=>!e.parentNode.querySelector('span')).map(e=>{const o=document.createElement('output');e.before(o);return[e,o]});
+const vals=()=>{for(const[e,o]of rng)o.textContent=(FMT[e.id]||String)(+e.value)};
+document.addEventListener('input',vals);document.addEventListener('change',vals);document.addEventListener('click',vals);
+const v=V[cur],redraw=()=>{pal();v.draw()};
+pal();v.init();v.draw();vals();
+let lastW=$('main').clientWidth;
+const ro=new ResizeObserver(()=>{const w=$('main').clientWidth;if(w!==lastW){lastW=w;redraw()}});ro.observe($('main'));
+const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);document.fonts?.ready.then(redraw);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
